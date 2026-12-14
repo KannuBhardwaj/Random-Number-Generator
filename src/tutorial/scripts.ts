@@ -41,7 +41,7 @@ export const CHAPTER_STEPS: Record<number, Step[]> = {
   1: [
     play(cp1Start, '01'), ...cameraSteps(cp1Start, dir),
     liveIntro(inHost(h => $('.lf', h))),
-    { kind: 'click', target: inHost(h => byText(/^Show path$/, 'button', h)), title: 'Ask the seed first', text: 'Show path asks the generator where the ball will go before it falls.' },
+    { kind: 'click', target: inHost(h => byText(/^Show path/, 'button', h)), title: 'Ask the seed first', text: 'Show path asks the generator where the ball will go before it falls. It stays on for every next ball until you turn it off.' },
     { kind: 'click', target: inHost(h => byText(/^Drop$/, 'button', h)), delay: 600, title: 'Now drop the ball', text: 'Watch it follow the prediction, bounce for bounce.' },
     { kind: 'info', target: inHost(h => $('#gd-seed', h)), delay: 2500, title: 'Try any seed', text: 'Type a new seed and repeat. The path changes, but you can still predict it every time.' },
   ],

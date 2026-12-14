@@ -35,7 +35,8 @@ export default function DemoPanel({ demo, active, fade, onContinue }: Props) {
       <button className="lf-primary" disabled={dis || st?.busy} onClick={() => demo.drop()}>Drop</button>
       <div className="lf-caption">[ the seed already knows where it lands ]</div>
       <div className="lf-grid2">
-        <button className="lf-btn" disabled={dis || st?.busy} onClick={() => demo.showPath()}>Show path</button>
+        <button className={'lf-btn' + (st?.pathOn ? ' on' : '')} disabled={dis} aria-pressed={!!st?.pathOn} onClick={() => demo.showPath()}
+          title="Stays on: every next ball's path is drawn before it drops">{st?.pathOn ? 'Show path: ON' : 'Show path: OFF'}</button>
         <button className="lf-btn" disabled={dis || st?.busy} onClick={() => demo.dropMany(500)}>Drop 500</button>
       </div>
       <div className="lf-btns"><button className="lf-btn" disabled={dis} onClick={() => demo.replay()}>↺ Replay seed</button></div>
@@ -56,7 +57,7 @@ export default function DemoPanel({ demo, active, fade, onContinue }: Props) {
         </div>
       </LfSection>
 
-      <LfLog title="Board log">{st?.message || 'Press Show path to see where the next ball will land, then Drop.'}</LfLog>
+      <LfLog title="Board log">{st?.message || 'Turn on Show path to see where each next ball will land, then Drop.'}</LfLog>
       {onContinue && <button className="lf-next" disabled={dis} onClick={onContinue}>Next: a puff of perfume has no seed. Or… does it? →</button>}
     </LiveFrame>
   );

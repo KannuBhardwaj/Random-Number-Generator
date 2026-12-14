@@ -8,7 +8,7 @@ const ORANGE = 0xf0883e;
 type Falling = { bits: number[]; path: Path; tm: Timing; k: number; main: boolean; inst: number; counted: boolean; hit?: number };
 
 export type DemoState = {
-  seed: string; rows: number; index: number; next: number[]; shown: boolean; predictedBin: number | null;
+  seed: string; rows: number; index: number; next: number[]; shown: boolean; pathOn: boolean; predictedBin: number | null;
   counts: number[]; total: number; busy: boolean;
   seedPred: { hits: number; total: number }; guesses: { hits: number; total: number }; guess: number | null;
   message: string;
@@ -19,7 +19,7 @@ export class GaltonDemo {
   private rows = 10; private geo: Geo = makeGeo(10); private seed = 2026n; private board = new SeededBoard(2026n, 10);
   private pegBoard: ReturnType<typeof buildPegBoard> | null = null; // null = the cutscene's own 10-row board is in use
   private clock = 0; private falling: Falling[] = []; private counts: number[] = Array(11).fill(0);
-  private shown: number[] | null = null; private guess: number | null = null;
+  private shown: number[] | null = null; private pathOn = false; private guess: number | null = null;
   private seedPred = { hits: 0, total: 0 }; private guesses = { hits: 0, total: 0 }; private message = '';
   private mainBusy = false; private mainRest: THREE.Vector3 | null = null; private mainRestUntil = 0;
   private bars: THREE.Group; private barMat: THREE.MeshPhysicalMaterial; private expected: THREE.InstancedMesh;
@@ -54,7 +54,7 @@ export class GaltonDemo {
     this.placeMainAtTop(1); this.emit();
   }
   deactivate() {
-    this.active = false; this.reset(2026n, 10);
+    this.active = false; this.pathOn = false; this.reset(2026n, 10);
     this.bars.visible = false; this.expected.visible = false; this.dashes.count = 0;
   }
 
@@ -64,8 +64,14 @@ export class GaltonDemo {
   replay() { this.reset(this.seed, this.rows); this.message = 'Back to the start of the seed. Watch it repeat ball for ball.'; this.emit(); }
   setGuess(k: number | null) { this.guess = k; this.emit(); }
 
+  /** Show path is a toggle: while on, the next ball's path is drawn ahead of every drop. */
   showPath() {
-    if (this.mainBusy) return;
+    this.pathOn = !this.pathOn;
+    if (!this.pathOn) { this.shown = null; this.dashes.count = 0; this.glowBin(0, 0); this.message = 'Path hidden. Drop blind, or guess a bin first.'; this.emit(); return; }
+    if (this.mainBusy || this.mainRest) { this.message = 'Show path is on. The next ball\'s path appears when it reaches the top.'; this.emit(); return; }
+    this.drawPath();
+  }
+  private drawPath() {
     const bits = this.board.peek(); this.shown = bits;
     const k = binOf(bits), path = makePath(this.geo, bits, { land: this.landPos(k, true) });
     const pts: THREE.Vector3[] = []; let prev = path(0), acc = 0;
@@ -75,7 +81,7 @@ export class GaltonDemo {
       M.compose(new THREE.Vector3(p.x, p.y, 0.22), Q, new THREE.Vector3(1, 1, 1)); this.dashes.setMatrixAt(i, M); });
     this.dashes.count = Math.min(400, pts.length); this.dashes.instanceMatrix.needsUpdate = true;
     this.glowBin(k, 1);
-    this.message = `The seed says: bin ${k}. Now press Drop.`; this.emit();
+    this.message = `The seed says: bin ${k}. Now press Drop. Show path stays on for every next ball.`; this.emit();
   }
 
   drop() {
@@ -101,7 +107,9 @@ export class GaltonDemo {
       if (inst === undefined) { this.addCount(k); continue; } // too many in flight: count instantly
       this.falling.push({ bits, path: makePath(this.geo, bits, { r: SB_R, land: this.landPos(k, false) }), tm, k, main: false, inst, counted: false });
     }
-    this.message = `${n} balls from the same seed. The hill is the binomial curve, and every ball was decided by the seed.`; this.emit();
+    this.message = `${n} balls from the same seed. The hill is the binomial curve, and every ball was decided by the seed.`;
+    if (this.pathOn && !this.mainRest) { const m = this.message; this.drawPath(); this.message = m; }
+    this.emit();
   }
 
   // ------------------------------------------------------------------ per frame
@@ -125,7 +133,7 @@ export class GaltonDemo {
     this.falling = this.falling.filter(f => !f.counted || (f.main && this.clock < f.tm.land + 0.05));
     if (smallDirty || this.falling.length === 0) this.small.instanceMatrix.needsUpdate = true;
     // main ball resting in its bin, then a fresh ball appears at the top
-    if (!this.mainBusy && this.mainRest && this.clock > this.mainRestUntil) { this.mainRest = null; this.placeMainAtTop(0); }
+    if (!this.mainBusy && this.mainRest && this.clock > this.mainRestUntil) { this.mainRest = null; this.placeMainAtTop(0); if (this.pathOn) { const m = this.message; this.drawPath(); this.message = m; this.emit(); } }
     if (!this.mainBusy && !this.mainRest) { const mat = this.s.parts.ball.material as THREE.Material & { opacity: number }; mat.opacity = Math.min(1, mat.opacity + dt * 2.5); }
     this.updateBars(dt);
     if (this.dirty && this.clock - this.dirtyAt > 0.15) { this.dirty = false; this.dirtyAt = this.clock; this.emit(); }
@@ -141,6 +149,7 @@ export class GaltonDemo {
     if (rows !== this.rows || !this.bars.children.length) this.rebuild(rows);
     this.counts = Array(rows + 1).fill(0); this.bars.children.forEach(b => (b.scale.y = 1e-4));
     this.placeMainAtTop(1); this.hudSeed(); this.hudBits(this.board.peek(), -1);
+    if (this.pathOn) this.drawPath();
   }
   private rebuild(rows: number) {
     this.rows = rows; this.geo = makeGeo(rows);
@@ -163,7 +172,7 @@ export class GaltonDemo {
   private addCount(k: number) { this.counts[k]++; this.dirty = true; }
   private landMain(f: Falling & { predicted?: boolean; guessed?: number | null }) {
     this.sfx('clack', f.predicted ? 1.4 : 1); if (f.predicted) this.sfx('ding', 1.2);
-    this.mainBusy = false; this.mainRest = f.path(this.rows + 1); this.mainRestUntil = this.clock + 0.9; this.addCount(f.k);
+    this.mainBusy = false; this.dashes.count = 0; this.mainRest = f.path(this.rows + 1); this.mainRestUntil = this.clock + 0.9; this.addCount(f.k);
     const parts: string[] = [];
     if (f.predicted) { this.seedPred.hits++; parts.push(`Landed in bin ${f.k}, exactly as the seed predicted.`); }
     else parts.push(`Landed in bin ${f.k}.`);
@@ -201,7 +210,7 @@ export class GaltonDemo {
   private emit() {
     const next = this.board.peek();
     this.onChange({
-      seed: String(this.seed), rows: this.rows, index: this.board.index, next, shown: !!this.shown, predictedBin: this.shown ? binOf(this.shown) : null,
+      seed: String(this.seed), rows: this.rows, index: this.board.index, next, shown: !!this.shown, pathOn: this.pathOn, predictedBin: this.shown ? binOf(this.shown) : null,
       counts: [...this.counts], total: this.counts.reduce((a, b) => a + b, 0), busy: this.mainBusy,
       seedPred: { ...this.seedPred }, guesses: { ...this.guesses }, guess: this.guess, message: this.message,
     });
