@@ -50,7 +50,7 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
   const hs = (id: string, label: React.ReactNode, sub?: string, color = '#fff', below = '14px') => (
     <button key={id} data-hs={id} ref={el => { hsRefs.current[id] = el; }} className="hotspot" aria-label={typeof label === 'string' ? label : id}
       onClick={() => enter(id)} onPointerEnter={() => hov(id)} onPointerLeave={() => hov(null)} onFocus={() => hov(id)} onBlur={() => hov(null)}>
-      <span className="hs-label" style={{ top: `calc(100% + ${below})` }}>
+      <span className="hs-label" style={below === '14px' ? { top: 'calc(100% + 14px)' } : { top: `calc(100% + ${below})`, width: 'max(130%, 120px)', whiteSpace: 'normal' }}>
         <span style={{ display: 'block', font: '700 22px/1 var(--hud)', letterSpacing: '.12em', color, textShadow: `0 0 12px ${color}88` }}>{label}</span>
         {sub && <span style={{ display: 'block', marginTop: 4, font: '500 13px/1.2 var(--hud)', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--ink-dim)', opacity: hover === id ? 1 : .75 }}>{sub}</span>}
       </span>
