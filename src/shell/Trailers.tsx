@@ -18,7 +18,6 @@ export default function Trailers() {
           </div>
           <div className="hud-panel p-2">
             <video key={cur} className="block aspect-video w-full bg-black" controls autoPlay playsInline preload="metadata" poster={`${B}video/cp${cur}.jpg`} src={`${B}video/cp${cur}.mp4`}>
-              {cur === 1 && <track kind="subtitles" srcLang="en" label="English" src={`${B}video/cp${cur}.vtt`} />}
             </video>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
