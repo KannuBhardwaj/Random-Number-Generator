@@ -14,7 +14,7 @@ function stone() {
   for (let y = 0; y < S; y++) for (let q = 0; q < S; q++) {
     let v = 0, amp = 0.5, fr = 4 / S * 8; for (let o = 0; o < 5; o++) { v += n(q * fr, y * fr) * amp; amp *= 0.5; fr *= 2; }
     const crack = Math.abs(n(q / 22, y / 22) - 0.5) < 0.015 ? 0.45 : 1;
-    const k = (y * S + q) * 4, base = (52 + v * 70) * crack;
+    const k = (y * S + q) * 4, base = (78 + v * 95) * crack;
     img.data[k] = base * 0.95; img.data[k + 1] = base * 0.97; img.data[k + 2] = base * 1.05; img.data[k + 3] = 255;
     const rr = 170 + v * 80; rim.data[k] = rim.data[k + 1] = rim.data[k + 2] = rr; rim.data[k + 3] = 255;
   }
@@ -57,31 +57,63 @@ uniform float uTime; uniform vec3 uColor; uniform float uHover; varying vec2 vUv
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
 void main(){
-  vec2 p = (vUv - .5) * vec2(1., 1.55); float r = length(p); float a = atan(p.y, p.x);
-  float spin = a + r * 6.5 - uTime * (.9 + uHover * .8);
-  vec2 q = vec2(cos(spin), sin(spin)) * r * 3.2;
-  float f = fbm(q * 1.6 + vec2(uTime * .15, 0.)); float arms = pow(.5 + .5 * sin(spin * 2. + f * 5.), 4.) * .6;
-  float core = smoothstep(.55, .0, r);
-  vec3 deep = uColor * .06, mid = uColor * .55, hi = mix(uColor, vec3(1.), .35);
-  vec3 col = mix(deep, mid, f * 1.2) + hi * arms * (.35 + r * 1.1) + deep * core * .6;
-  col *= .8 + .6 * smoothstep(.0, .5, r);           // darker eye in the middle
-  vec2 e = min(vUv, 1. - vUv); float edge = 1. - smoothstep(0., .09, min(e.x, e.y));
-  col += hi * edge * (.7 + .3 * sin(uTime * 3. + vUv.y * 20.));   // bright glowing rim
-  float stars = step(.997, hash(floor(vUv * vec2(160., 240.)) + floor(uTime * 2.))) * .8;
-  col += vec3(stars) * (1. - core);
-  gl_FragColor = vec4(col * (.75 + uHover * .4), 1.);
+  // galaxy-like log spiral: dark navy body, thin bright cloud arms, darker eye, hot rim at the frame
+  vec2 p = (vUv - .5) * vec2(1., 1.6); float r = length(p) + 1e-4; float a = atan(p.y, p.x);
+  float t = uTime * (.55 + uHover * .5);
+  float sp = a - log(r) * 2.6 + t + (fbm(p * 2. + t * .1) - .5) * .9;                                  // spiral phase
+  vec2 q = vec2(cos(sp), sin(sp)) * (1.2 + r * 2.);
+  float cloud = fbm(q * 1.7 + vec2(0., -t * .3));
+  float streak = fbm(vec2(sp * 3.2, r * 9. - t * 1.3));             // fine streaks along the arms
+  float arm = pow(.5 + .5 * sin(sp * 2. + cloud * 3.4), 3.);
+  float wisps = smoothstep(.45, .95, arm * (.55 + cloud * .9)) * (.55 + streak * .7);
+  vec3 navy = uColor * vec3(.05, .06, .09) + vec3(.004, .006, .02);
+  vec3 body = mix(navy, uColor * .2, smoothstep(.35, .85, cloud) * (.25 + arm * .75));
+  vec3 hi = mix(uColor, vec3(1.), .3);
+  vec3 col = body + hi * wisps * .42;
+  col *= .35 + .65 * smoothstep(.02, .32, r);                       // dark eye
+  vec2 e = min(vUv, 1. - vUv); float d = min(e.x * 1.6, e.y);
+  float rim = exp(-d * 26.) ; float flick = .8 + .2 * sin(uTime * 4. + vUv.y * 30. + vUv.x * 11.);
+  col += hi * rim * .95 * flick + uColor * exp(-d * 8.) * .18;      // only the rim gets hot enough to bloom
+  float star = step(.9965, hash(floor(vUv * vec2(150., 230.)))) * (.5 + .5 * sin(uTime * 3. + hash(floor(vUv * 50.)) * 30.));
+  col += hi * star * .7 * smoothstep(.1, .3, r);
+  col *= .9 + uHover * .35;
+  gl_FragColor = vec4(min(col, vec3(1.6)), 1.);
+}`;
+
+/** a vertical sheet of fire (fbm flame) hugging the outside of the frame */
+const fireVert = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
+const fireFrag = /* glsl */`
+uniform float uTime; uniform vec3 uColor; uniform float uSeed; uniform float uSide; varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.1; a*=.5; } return v; }
+void main(){
+  // uSide: 0 = flames rise from the left edge (x=0), 1 = from the right edge; vUv.y up
+  // uSide 0/1: grows out of the left/right edge; .5: a crown that is strongest in the middle
+  float x = uSide > .75 ? 1. - vUv.x : uSide > .25 ? abs(vUv.x - .5) * 2. : vUv.x;
+  vec2 uv = vec2(vUv.x * 3., vUv.y * 4.);
+  float n = fbm(uv * vec2(2.2, 1.) + vec2(uSeed, -uTime * 1.6));
+  float n2 = fbm(uv * vec2(4., 2.) + vec2(uSeed * 2., -uTime * 2.6));
+  float body = (1. - x * 1.3) * (1. - vUv.y * .55) + (n - .5) * 1.4 + (n2 - .5) * .6;
+  float tongues = smoothstep(.15, .65, body);
+  float hot = smoothstep(.75, 1.25, body);
+  float fade = smoothstep(0., .06, vUv.y) * (1. - smoothstep(.75, 1., vUv.y + (n - .5) * .3));
+  float xf = 1. - smoothstep(.8, 1., x);
+  vec3 col = uColor * tongues * .75 + mix(uColor, vec3(1.), .5) * hot * .5;
+  gl_FragColor = vec4(col, tongues * fade * xf * .85);
 }`;
 
 const flameVert = /* glsl */`
 attribute float aSeed; uniform float uTime; varying float vLife; varying float vSeed;
 void main(){
   float life = fract(uTime * (.35 + aSeed * .35) + aSeed * 7.);
-  vec3 p = position; p.y += life * (.9 + aSeed * .8); p.x += sin(life * 6. + aSeed * 30.) * .07 * life;
+  vec3 p = position; p.y += life * (1.6 + aSeed * 1.4); p.x += sin(life * 6. + aSeed * 30.) * .07 * life;
   vLife = life; vSeed = aSeed;
   vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
-  gl_PointSize = (90. + aSeed * 90.) * (1. - life * .7) / -mv.z;
+  gl_PointSize = (14. + aSeed * 22.) * (1. - life * .7) / -mv.z;
 }`;
 const flameFrag = /* glsl */`
 uniform vec3 uColor; varying float vLife; varying float vSeed;
@@ -94,7 +126,7 @@ export function makeRuneDoor(color: THREE.Color, x: number) {
   const g = new THREE.Group(); g.position.set(x, 0, 0);
   const W = 2.3, H = 3.7, P = 0.55, D = 0.6, base = 0.45;            // opening width/height, pillar width, depth, plinth height
   const { map, rough } = stone();
-  const stoneMat = new THREE.MeshStandardMaterial({ map, roughnessMap: rough, roughness: 1, metalness: 0, color: '#9aa0aa' });
+  const stoneMat = new THREE.MeshStandardMaterial({ map, roughnessMap: rough, roughness: .95, metalness: 0, color: '#a9adb2', emissive: color.clone().multiplyScalar(.012) });
   const glow = color.clone().multiplyScalar(2.4);
   let seed = Math.floor(x * 100) + 900; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const block = (w: number, h: number, d: number, px: number, py: number, pz = 0) => {
@@ -127,13 +159,23 @@ export function makeRuneDoor(color: THREE.Color, x: number) {
   // vortex
   const portalMat = new THREE.ShaderMaterial({ vertexShader: vortexVert, fragmentShader: vortexFrag, uniforms: { uTime: { value: 0 }, uColor: { value: color.clone() }, uHover: { value: 0 } } });
   const portal = new THREE.Mesh(new THREE.PlaneGeometry(W, H), portalMat); portal.position.set(0, base + H / 2, 0); g.add(portal);
-  // flames along the outside of the frame
-  const N = 420, pos = new Float32Array(N * 3), sd = new Float32Array(N);
+  // fire sheets licking up the outside of each pillar and over the lintel
+  const fireMats: THREE.ShaderMaterial[] = [];
+  const sheet = (w: number, h: number, px: number, py: number, side: number, rotZ = 0, seed = 0) => {
+    const m = new THREE.ShaderMaterial({ vertexShader: fireVert, fragmentShader: fireFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uTime: { value: 0 }, uColor: { value: color.clone() }, uSeed: { value: seed }, uSide: { value: side } } });
+    fireMats.push(m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); me.position.set(px, py, D * .15); me.rotation.z = rotZ; me.renderOrder = 2; g.add(me); return me;
+  };
+  for (const s of [-1, 1]) {
+    const ox = s * (W / 2 + P);                                        // outer face of the pillar
+    sheet(.75, H + base + .9, ox + s * .36, (H + base + .9) / 2 - .05, s < 0 ? 1 : 0, 0, s * 3.1 + x);
+    sheet(.5, H * .6, ox + s * .2, H * .3 + .1, s < 0 ? 1 : 0, 0, s * 7.7 + x);   // denser, lower layer
+  }
+  for (const s of [-1, 1]) sheet(1.25, 1.35, s * (W / 2 + P * .4), top + .72 + .55, 0.5, 0, s * 5.3 + x); // crowns over the corners
+  // embers
+  const N = 90, pos = new Float32Array(N * 3), sd = new Float32Array(N);
   for (let i = 0; i < N; i++) {
-    const side = i % 3; let px: number, py: number;
-    if (side < 2) { const s = side ? 1 : -1; px = s * (W / 2 + P + .02 + rnd() * .12); py = base * .3 + rnd() * (H + base * .7); }
-    else { px = (rnd() - .5) * (W + P * 2); py = top + .7 + rnd() * .1; }
-    pos[i * 3] = px; pos[i * 3 + 1] = py; pos[i * 3 + 2] = (rnd() - .5) * D * .8; sd[i] = rnd();
+    const s = i % 2 ? 1 : -1; pos[i * 3] = s * (W / 2 + P + rnd() * .5); pos[i * 3 + 1] = base + rnd() * (H + .6); pos[i * 3 + 2] = (rnd() - .5) * D; sd[i] = rnd();
   }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); fg.setAttribute('aSeed', new THREE.BufferAttribute(sd, 1));
   const flameMat = new THREE.ShaderMaterial({ vertexShader: flameVert, fragmentShader: flameFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -141,6 +183,6 @@ export function makeRuneDoor(color: THREE.Color, x: number) {
   const flames = new THREE.Points(fg, flameMat); g.add(flames);
   // light from the portal onto the floor and stones
   const light = new THREE.PointLight(color, 9, 10, 1.6); light.position.set(0, base + 1.4, 1.1); g.add(light);
-  const tick = (t: number, hover: number) => { portalMat.uniforms.uTime.value = t; portalMat.uniforms.uHover.value = hover; flameMat.uniforms.uTime.value = t; light.intensity = 9 + hover * 10 + Math.sin(t * 9 + x) * .8; };
+  const tick = (t: number, hover: number) => { portalMat.uniforms.uTime.value = t; portalMat.uniforms.uHover.value = hover; flameMat.uniforms.uTime.value = t; for (const m of fireMats) m.uniforms.uTime.value = t; light.intensity = 9 + hover * 10 + Math.sin(t * 9 + x) * .8; };
   return { group: g, portalMat, light, tick, center: new THREE.Vector3(x, base + H / 2, 0), halfW: W / 2, halfH: H / 2 };
 }
