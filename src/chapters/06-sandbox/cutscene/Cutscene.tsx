@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSkipToLive } from '../../../shell/skip';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 // @ts-ignore  plain JS module shared with the MP4 renderer
@@ -135,6 +136,12 @@ export default function Cutscene({ onHandoff, voice = [], live = false }: Cutsce
     const a = audioRef.current; if (a && isFinite(a.duration)) { if (v < a.duration) { a.currentTime = v; if (s.playing && a.paused) a.play().catch(() => {}); } else a.pause(); }
   };
   const backToDirector = () => startBlend();
+  // shell "Skip to live demo": stop the narration and jump to the end; the loop then hands over to the sandbox
+  useSkipToLive(!live && !handed, () => {
+    pause(); setStarted(true);
+    const s = st.current; s.free = false; s.blend = -1; s.stage?.setCameraMode('director'); setFree(false);
+    seek(END);
+  });
 
   const cue = cueAt(t);
   return (

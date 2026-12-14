@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useSkipToLive } from '../../../shell/skip';
 import { AnimatePresence, motion } from 'framer-motion';
 import { createCutscene, type CutsceneApi } from './engine/engine.js';
 import audioUrl from './assets/cp5-audio.m4a';
@@ -104,6 +105,12 @@ export default function Cutscene({ onComplete, children }: CutsceneProps) {
   const seek = useCallback((t: number) => { const c = clock.current; c.t = t; if (audioRef.current) audioRef.current.currentTime = t; }, []);
   const replay = useCallback(() => { apiRef.current?.exitDemo(); apiRef.current?.director(); setHandedOff(false); seek(0); play(); }, [play, seek]);
 
+  // shell "Skip to live demo": stop the narration, jump to the last frame and hand off
+  useSkipToLive(!!api && !handedOff, () => {
+    audioRef.current?.pause(); setStarted(true);
+    apiRef.current?.director(); seek(apiRef.current?.end ?? 0); handOff();
+  });
+
   useEffect(() => { api?.setSubtitles(subs); }, [api, subs]);
   useEffect(() => { if (audioRef.current) audioRef.current.muted = muted; }, [muted]);
 
@@ -166,7 +173,6 @@ export default function Cutscene({ onComplete, children }: CutsceneProps) {
         <span ref={timeRef} className="w-24 text-right font-mono text-xs text-[#9aa4b2]">0:00</span>
         <button onClick={() => setSubs(s => !s)} aria-pressed={subs} className={`rounded border px-2 py-0.5 font-mono text-xs ${subs ? 'border-[#f0883e] text-[#f0883e]' : 'border-[#3a4356] text-[#7c8698]'}`}>CC</button>
         <button onClick={() => setMuted(m => !m)} aria-pressed={muted} className="font-mono text-xs text-[#9aa4b2]">{muted ? 'UNMUTE' : 'MUTE'}</button>
-        <button onClick={() => { seek(api?.end ?? 0); handOff(); }} className="font-mono text-xs text-[#9aa4b2] hover:text-[#f0883e]">SKIP ▸▸</button>
       </motion.div>
 
       {/* live demo layer: same scene, controls fade in (QTE-style hand-off) */}

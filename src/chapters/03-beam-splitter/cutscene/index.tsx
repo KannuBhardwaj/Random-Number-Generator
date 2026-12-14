@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSkipToLive } from '../../../shell/skip';
 import overlayHtml from './overlay.html?raw';
 import sfxUrl from './audio/cp3-sfx.mp3';
 import { createEngine } from './engine';
@@ -97,6 +98,13 @@ export default function BeamSplitterCutscene({ onComplete, musicSrc = import.met
   function play() { if (st.current.t >= dur - 0.05) { st.current.t = 0; st.current.handed = false; leaveLive(); } setEnded(false); setStarted(true); st.current.playing = true; setPlaying(true); syncAudio(true); }
   function pause() { st.current.playing = false; setPlaying(false); pauseAudio(); }
   function seek(v: number) { st.current.t = v; if (v < dur) { st.current.handed = false; leaveLive(); } setEnded(false); syncAudio(true); if (!st.current.playing) pauseAudio(); }
+
+  // shell "Skip to live demo": run the clock from the last frame; the loop then does the normal handoff
+  useSkipToLive(!ended && !captureMode, () => {
+    const S = st.current; engRef.current?.toDirector();
+    S.t = dur; S.handed = false; S.scrubbing = false; S.playing = true;
+    setStarted(true); setPlaying(true); setHint(false); syncAudio(true);
+  });
 
   // keyboard: space = play/pause, arrows = ±5 s, D = director view
   useEffect(() => {

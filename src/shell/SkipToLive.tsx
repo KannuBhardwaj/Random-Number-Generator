@@ -1,44 +1,22 @@
-// Bottom-right "Skip to live demo": works with every checkpoint without touching chapter code.
-// It starts the cutscene if needed, then drags the chapter's own timeline to just before the end,
-// so each chapter runs its own seamless hand-off into the live demo.
-import { useEffect, useState } from 'react';
+import { useSkipHandler } from './skip';
 
-const host = () => document.getElementById('chapter-host');
-const timeline = () => host()?.querySelector<HTMLInputElement>('input[type=range][aria-label*="imeline"], input[type=range][aria-label*="crub"]') ?? null;
-const startButton = () => {
-  const h = host(); if (!h) return null;
-  return h.querySelector<HTMLElement>('.cs-start, .cp2-start, .cp6-play, button[aria-label="Play cutscene"]')
-    ?? [...h.querySelectorAll<HTMLElement>('button')].find(b => /Play cutscene|^▶\s*CHECKPOINT 05/i.test((b.textContent || '').trim())) ?? null;
-};
-function setRange(el: HTMLInputElement, v: number) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-  setter.call(el, String(v));
-  el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-export default function SkipToLive({ n }: { n: number }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const id = setInterval(() => {
-      const tl = timeline();
-      if (startButton()) { setShow(true); return; }
-      if (!tl || tl.offsetParent === null) { setShow(false); return; }
-      setShow(+tl.value < +tl.max - 1.2);
-    }, 400);
-    return () => clearInterval(id);
-  }, []);
-  const skip = async () => {
-    const sb = startButton(); if (sb) { sb.click(); await new Promise(r => setTimeout(r, 450)); }
-    // checkpoint 5 has its own skip that hands off directly
-    const own = [...(host()?.querySelectorAll('button') ?? [])].find(b => /^SKIP\s*▸▸$/.test((b.textContent || '').trim()));
-    if (own) { (own as HTMLButtonElement).click(); return; }
-    const tl = timeline(); if (!tl) return;
-    setRange(tl, Math.max(0, +tl.max - 0.6));
-  };
-  if (!show) return null;
+/** Bottom-right "Skip to live demo" button. Only visible while a checkpoint's cutscene is on screen
+ *  (the chapter registers a handler via useSkipToLive). Sits above each chapter's control bar and
+ *  disappears at the handoff, so the live-demo toast gets the corner to itself. */
+export default function SkipToLive() {
+  const skip = useSkipHandler();
+  if (!skip) return null;
   return (
-    <button onClick={skip} className="hud-btn fixed bottom-[86px] right-5 z-[56]" title="Jump past the cutscene" data-skip>
-      {n === 2 ? 'Skip to the end' : 'Skip to live demo'} <span style={{ letterSpacing: '-.1em' }}>▸▸</span>
+    <button
+      type="button"
+      data-skip-live
+      onClick={e => { e.stopPropagation(); skip(); }}
+      onPointerDown={e => e.stopPropagation()}
+      title="Skip the video and go straight to the live demo"
+      className="hud-btn fixed z-[54] !px-4 !py-2.5 !text-[15px]"
+      style={{ right: 20, bottom: 96, background: 'rgba(14,16,21,.72)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', borderColor: 'rgba(255,255,255,.45)', textShadow: '0 0 6px rgba(255,255,255,.45)' }}
+    >
+      Skip to live demo <span aria-hidden style={{ letterSpacing: '-.12em' }}>▸▸</span>
     </button>
   );
 }

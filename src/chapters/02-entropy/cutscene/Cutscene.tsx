@@ -4,6 +4,7 @@
 // stays free, and `onHandoff` receives the live engine so a later interactive part can take over
 // in the same scene. `onComplete` moves on to the next checkpoint.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSkipToLive } from '../../../shell/skip';
 import { EntropyEngine } from './engine.ts';
 import { CutsceneAudio } from './audio.ts';
 import { storyboard, type SimData, type Story } from './story.ts';
@@ -64,6 +65,13 @@ export default function Cutscene({ onComplete, onHandoff, autoStart = false }: C
   const pause = useCallback(() => { clock.current.playing = false; setPlaying(false); aud.current?.pause(); }, []);
   const seek = useCallback((v: number) => { clock.current.t = v; setT(v); if (v < dur) setEnded(false); aud.current?.seek(v); }, [dur]);
   useEffect(() => { if (ready && autoStart) play(); }, [ready, autoStart, play]);
+  // shell "Skip to live demo": start the clock (unlocks audio) and jump to the end; the loop runs the normal handoff
+  useSkipToLive(ready && !ended, async () => {
+    const end = story.current?.L.end ?? dur;
+    if (!clock.current.playing) await play();
+    eng.current?.backToDirector(performance.now() / 1000);
+    seek(end);
+  });
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.code === 'Space' && started) { e.preventDefault(); (clock.current.playing ? pause : play)(); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);

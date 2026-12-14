@@ -7,6 +7,7 @@ import { BLOCKS, END } from './timeline';
 import { GaltonDemo } from '../demo/GaltonDemo';
 import DemoPanel from '../demo/DemoPanel';
 import './cutscene.css';
+import { useSkipToLive } from '../../../shell/skip';
 
 export type HandoffApi = {
   /** The live scene: the demo keeps drawing it (same board, ball, camera). */
@@ -134,6 +135,17 @@ export default function Cutscene({ musicUrl = import.meta.env.BASE_URL + 'audio/
     st.blendFrom = { pos: st.scene.camera.position.clone(), target: st.controls.target.clone() };
     st.blend = 0; st.free = false; setFree(false);
   }, []);
+
+  // shell "Skip to live demo": stop the narration and jump to the last frame; the loop then runs the normal handoff
+  useSkipToLive(mode === 'cutscene', () => {
+    const st = S.current; if (!st) return;
+    if (st.audio.playing) st.audio.pause();
+    setPlaying(false); setStarted(true);
+    st.blendFrom = undefined; st.blend = 1; st.free = false;
+    const pose = st.scene.directorPose(END);
+    st.scene.camera.position.copy(pose.pos); st.controls.target.copy(pose.target); st.scene.camera.lookAt(pose.target);
+    st.t = END; st.handedOff = false; setTime(END); setHandoff(st.scene.handoff(END));
+  });
 
   // keyboard + idle chrome
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSkipToLive } from '../../../shell/skip';
 import { createCutscene, type CutsceneHandle, type CutsceneState } from './engine';
 import LivePanel from './LivePanel';
 
@@ -50,6 +51,14 @@ export default function Cutscene04({ onHandoff, onContinue, voice, autoPlay = fa
     const k = (e: KeyboardEvent) => { if (e.code === 'Space' && (e.target as HTMLElement)?.tagName !== 'INPUT') { e.preventDefault(); toggle(); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [toggle]);
+
+  // shell "Skip to live demo": make sure the clock runs, then jump to the end; the engine fires onEnd → handoff
+  useSkipToLive(!ended, async () => {
+    const h = cs.current; if (!h) return;
+    setStarted(true); setEnded(false);
+    if (!h.state.playing) await h.play();
+    h.directorView(); h.seek(h.end); setT(h.end);
+  });
 
   const end = cs.current?.end ?? st.end;
   const blocks = cs.current?.blocks ?? [];

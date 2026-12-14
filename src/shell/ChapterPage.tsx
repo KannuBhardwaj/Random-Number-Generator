@@ -52,7 +52,7 @@ export default function ChapterPage({ n }: { n: number }) {
           {chrome ? '▴ HIDE' : `▾ CHECKPOINT ${String(n).padStart(2, '0')} / 06`}
         </button>
       </div>
-      <SkipToLive key={'s' + n} n={n} />
+      <SkipToLive />
       <Tutorial key={n} id={`cp${n}`} steps={CHAPTER_STEPS[n]} />
     </div>
   );
