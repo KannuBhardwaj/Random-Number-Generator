@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { CutsceneApi } from '../cutscene';
 import { BitSource, SOURCE_INFO, fmt, seedPredicts, windowStats, type SourceKey } from './sources';
 import { BitStrip, Histogram, PairHeatmap } from './Charts';
+import Explainer from './Explainer';
 
 /**
  * Live demo for checkpoint 5. It drives the SAME three.js scene the cutscene used (via api.setDemo),
@@ -143,6 +144,9 @@ export default function LiveDemo({ api, onReplay, onContinue }: { api: CutsceneA
         {onContinue && <button onClick={onContinue} className="lf-next">Continue →</button>}
         {onReplay && <button onClick={onReplay} className="lf-btn ghost sm" style={{ width: '100%', marginTop: 6 }}>↺ replay the cutscene</button>}
       </LiveFrame>
+
+      {/* plain-English side guide (right side, folds away; hidden while the compare drawer uses that side) */}
+      <Explainer active={active} hidden={compare} />
 
       {/* call the next bit */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
