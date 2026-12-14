@@ -40,7 +40,7 @@ const liveIntro = (t: () => Element | null): Step => ({ kind: 'info', target: t,
 export const CHAPTER_STEPS: Record<number, Step[]> = {
   1: [
     play(cp1Start, '01'), ...cameraSteps(cp1Start, dir),
-    liveIntro(inHost(h => $('.gd-panel', h))),
+    liveIntro(inHost(h => $('.lf', h))),
     { kind: 'click', target: inHost(h => byText(/^Show path$/, 'button', h)), title: 'Ask the seed first', text: 'Show path asks the generator where the ball will go before it falls.' },
     { kind: 'click', target: inHost(h => byText(/^Drop$/, 'button', h)), delay: 600, title: 'Now drop the ball', text: 'Watch it follow the prediction, bounce for bounce.' },
     { kind: 'info', target: inHost(h => $('#gd-seed', h)), delay: 2500, title: 'Try any seed', text: 'Type a new seed and repeat. The path changes, but you can still predict it every time.' },
@@ -50,7 +50,7 @@ export const CHAPTER_STEPS: Record<number, Step[]> = {
   ],
   3: [
     play(cp3Start, '03'), ...cameraSteps(cp3Start, dir),
-    liveIntro(inHost(h => byText(/^FIRE PHOTONS/, 'div', h)?.parentElement ?? null)),
+    liveIntro(inHost(h => $('.lf', h))),
     { kind: 'click', target: inHost(h => byText(/^FIRE$/, 'button', h)), title: 'Fire the photons', text: 'Each photon ends up in exactly one detector. Watch the counters.' },
     { kind: 'info', target: inHost(h => $('#cp3-count', h)), delay: 2500, title: 'Change the count', text: 'Try 1, then 10,000. The split wobbles around 50:50 but never locks to it.' },
   ],

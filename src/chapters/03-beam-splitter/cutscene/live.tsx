@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { createEngine } from './engine';
+import LiveFrame, { LfLog, LfRow, LfSection } from '../../../shell/LiveFrame';
 
 type Engine = ReturnType<typeof createEngine>;
 
@@ -74,21 +75,24 @@ export default function LiveDemo({ eng, now, muted, onComplete }: { eng: Engine;
 
   return (
     <>
-      <div className="absolute left-4 top-16 w-[260px] rounded-xl border border-[#262d3a] bg-[#0e1118]/90 p-4 text-[#e6e9ef] shadow-xl backdrop-blur transition-all duration-700"
-        style={{ opacity: show ? 1 : 0, transform: show ? 'none' : 'translateY(8px)' }}>
-        <div className="font-mono text-[11px] tracking-[0.16em] text-[#f0883e]">FIRE PHOTONS</div>
-        <label className="mt-2 block text-[13px] text-[#c9d1dc]" htmlFor="cp3-count">How many photons? <span className="text-[#8b95a5]">(1 to 10,000)</span></label>
-        <div className="mt-1.5 flex gap-2">
-          <input id="cp3-count" inputMode="numeric" value={count} onChange={e => setCount(e.target.value)} onKeyDown={e => e.key === 'Enter' && fire()}
-            className="w-full rounded-lg border border-[#3a4352] bg-[#0b0d12] px-3 py-2 font-mono text-lg text-[#e6e9ef] outline-none focus:border-[#f0883e]" />
-          <button onClick={fire} disabled={busy} className="rounded-lg bg-[#f0883e] px-4 font-bold text-[#0b0d12] transition hover:bg-[#ffa261] disabled:opacity-40">FIRE</button>
+      <LiveFrame side="left" title={<>Checkpoint 03 // Photon source</>} tag="Live · simulation" label="Photon controls"
+        style={{ left: 24, top: 100, width: 310, maxHeight: 'calc(100% - 210px)', opacity: show ? 1 : 0, transition: 'opacity .7s' }}>
+        <LfSection title="Fire photons">
+          <LfRow label="Photons" htmlFor="cp3-count">
+            <input id="cp3-count" className="lf-input" inputMode="numeric" value={count} onChange={e => setCount(e.target.value)} onKeyDown={e => e.key === 'Enter' && fire()} />
+          </LfRow>
+          <div className="lf-hint" style={{ marginTop: 0 }}>How many photons? 1 to 10,000.</div>
+          <div className="lf-btns">
+            {PRESETS.map(p => <button key={p} onClick={() => setCount(String(p))} className={`lf-btn sm${n === p ? ' on' : ''}`}>{p.toLocaleString('en-US')}</button>)}
+          </div>
+        </LfSection>
+        <button onClick={fire} disabled={busy} className="lf-primary">FIRE</button>
+        <div className="lf-btns" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="lf-caption" style={{ marginTop: 0 }}>[ each photon: one fresh random draw ]</span>
+          <button onClick={reset} disabled={busy} className="lf-btn sm ghost">Reset</button>
         </div>
-        <div className="mt-2 flex gap-1.5">
-          {PRESETS.map(p => <button key={p} onClick={() => setCount(String(p))} className="rounded-md bg-[#1b2029] px-2 py-1 font-mono text-[11px] text-[#c9d1dc] hover:bg-[#262d3a]">{p.toLocaleString('en-US')}</button>)}
-          <button onClick={reset} disabled={busy} className="ml-auto rounded-md px-2 py-1 text-[11px] text-[#8b95a5] hover:text-[#e6e9ef] disabled:opacity-40">Reset</button>
-        </div>
-        <p className="mt-2 text-[12px] leading-snug text-[#8b95a5]">{busy ? 'Firing… one photon at a time.' : 'Guess first: will the two counters match exactly?'}</p>
-      </div>
+        <LfLog title="Detector log">{busy ? 'Firing… one photon at a time.' : 'Guess first: will the two counters match exactly?'}</LfLog>
+      </LiveFrame>
 
       {line && (
         <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-4">

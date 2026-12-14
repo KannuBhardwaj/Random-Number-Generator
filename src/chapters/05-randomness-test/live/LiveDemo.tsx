@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import LiveFrame, { LfRow, LfSection } from '../../../shell/LiveFrame';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CutsceneApi } from '../cutscene';
 import { BitSource, SOURCE_INFO, fmt, seedPredicts, windowStats, type SourceKey } from './sources';
@@ -12,7 +13,7 @@ import { BitStrip, Histogram, PairHeatmap } from './Charts';
  */
 const SIZES = [16, 64, 256, 1024, 4096];
 const KEYS: SourceKey[] = ['mystery', 'prng', 'quantum'];
-const glass = 'rounded-xl border border-[#2a3140] bg-[#0e1119]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.45)]';
+const glass = 'lf-box';
 const chip = (on: boolean) => `rounded-md border px-2 py-1 font-mono text-[11px] transition ${on ? 'border-[#f0883e] bg-[#3a2413] text-white' : 'border-[#2a3140] text-[#9aa4b2] hover:border-[#4a5468] hover:text-[#e6e9ef]'}`;
 
 type Score = { hits: number; tries: number };
@@ -104,42 +105,48 @@ export default function LiveDemo({ api, onReplay, onContinue }: { api: CutsceneA
   return (
     <div className="absolute inset-0 text-[#e6e9ef]">
       {/* controls */}
-      <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} className={`pointer-events-auto absolute left-3 top-[12%] w-60 max-h-[calc(88%-12px)] overflow-y-auto p-3 ${glass}`}>
-        <div className="font-mono text-[10px] tracking-[0.2em] text-[#f0883e]">SOURCE</div>
-        <div className="mt-1.5 flex flex-col gap-1">
-          {KEYS.map(k => (
-            <button key={k} onClick={() => setActive(k)} className={`${chip(active === k)} flex items-center justify-between text-left`}>
-              <span>{SOURCE_INFO[k].label}</span>
-            </button>
-          ))}
+      <LiveFrame side="left" title={<>Checkpoint 05 // Randomness lab</>} tag="Live · same charts" label="Randomness test controls"
+        style={{ left: 14, top: '11%', width: 286, maxHeight: 'calc(89% - 14px)' }}>
+        <LfSection title="Source">
+          <div className="flex flex-col gap-1.5">
+            {KEYS.map(k => (
+              <button key={k} onClick={() => setActive(k)} className={`lf-btn${active === k ? ' on' : ''}`} style={{ justifyContent: 'flex-start', textTransform: 'none', letterSpacing: '.03em', fontSize: 14 }}>
+                <span>{SOURCE_INFO[k].label}</span>
+              </button>
+            ))}
+          </div>
+          {active === 'prng' && (
+            <form onSubmit={e => { e.preventDefault(); applySeed(); }}>
+              <LfRow label="Seed">
+                <input value={seedText} onChange={e => setSeedText(e.target.value.replace(/[^0-9]/g, '').slice(0, 9))} inputMode="numeric" className="lf-input" style={{ fontSize: 15, padding: '5px 8px' }} aria-label="Seed" />
+                <button className="lf-btn sm">replay</button>
+              </LfRow>
+            </form>
+          )}
+        </LfSection>
+        <LfSection title="Sample size">
+          <div className="lf-btns" style={{ marginTop: 0 }}>{SIZES.map(n => <button key={n} onClick={() => setSize(n)} className={`lf-btn sm${size === n ? ' on' : ''}`}>{fmt(n)}</button>)}</div>
+        </LfSection>
+        <div className="flex gap-1.5">
+          <button onClick={() => setStreaming(v => !v)} className={`lf-primary no-icon${streaming ? ' is-on' : ''}`} style={{ fontSize: 17 }}>{streaming ? '❚❚ Pause stream' : '▶ Stream bits'}</button>
         </div>
-        {active === 'prng' && (
-          <form onSubmit={e => { e.preventDefault(); applySeed(); }} className="mt-1.5 flex items-center gap-1">
-            <label className="font-mono text-[10px] text-[#7c8698]">seed</label>
-            <input value={seedText} onChange={e => setSeedText(e.target.value.replace(/[^0-9]/g, '').slice(0, 9))} inputMode="numeric" className="w-16 rounded border border-[#3a4356] bg-[#0b0d12] px-1.5 py-1 font-mono text-[11px] outline-none focus:border-[#f0883e]" />
-            <button className={chip(false)}>replay</button>
-          </form>
-        )}
-        <div className="mt-3 font-mono text-[10px] tracking-[0.2em] text-[#f0883e]">SAMPLE SIZE</div>
-        <div className="mt-1.5 flex flex-wrap gap-1">{SIZES.map(n => <button key={n} onClick={() => setSize(n)} className={chip(size === n)}>{fmt(n)}</button>)}</div>
-        <div className="mt-3 flex gap-1.5">
-          <button onClick={() => setStreaming(v => !v)} className={`${chip(streaming)} flex-1`}>{streaming ? '❚❚ Pause stream' : '▶ Stream bits'}</button>
-          <button onClick={() => setRevealed(v => !v)} className={chip(!revealed)} title="Hide or show the bit values on the tiles">{revealed ? 'Hide' : 'Show'}</button>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[10px] text-[#9aa4b2]">
-          <span>window</span><span className="text-right text-[#e6e9ef]">{fmt(s.n)} bits</span>
-          <span title="How surprising each bit is on its own: 1 bit is the most a coin can be. It ignores order.">entropy</span><span className="text-right text-[#e6e9ef]">{s.H.toFixed(3)} bit</span>
-          <span title="Are 0s and 1s about half and half?">histogram</span><span className={`text-right ${vCls(histV(s))}`}>{{ fair: 'looks fair', off: 'looks off', few: 'too few bits' }[histV(s)]}</span>
-          <span title="Does any bit predict the next one?">pair grid</span><span className={`text-right ${vCls(pairV(s))}`}>{{ fair: 'looks fair', off: 'pattern!', few: 'too few bits' }[pairV(s)]}</span>
-        </div>
-        <button onClick={() => setCompare(v => !v)} className={`mt-3 w-full ${chip(compare)}`}>📊 Interactive charts: PRNG vs quantum</button>
-        {onContinue && <button onClick={onContinue} className="mt-2 w-full rounded-md bg-[#f0883e] px-2 py-1.5 text-[12px] font-semibold text-[#1a0f06] hover:brightness-110">Continue →</button>}
-        {onReplay && <button onClick={onReplay} className="mt-1.5 w-full font-mono text-[10px] text-[#7c8698] hover:text-[#f0883e]">↺ replay the cutscene</button>}
-      </motion.div>
+        <div className="lf-btns"><button onClick={() => setRevealed(v => !v)} className={`lf-btn${!revealed ? ' on' : ''}`} title="Hide or show the bit values on the tiles">{revealed ? 'Hide' : 'Show'} bit values</button></div>
+        <LfSection title="Readout">
+          <div className="lf-readout">
+            <span>window</span><span>{fmt(s.n)} bits</span>
+            <span title="How surprising each bit is on its own: 1 bit is the most a coin can be. It ignores order.">entropy</span><span>{s.H.toFixed(3)} bit</span>
+            <span title="Are 0s and 1s about half and half?">histogram</span><span className={vCls(histV(s))}>{{ fair: 'looks fair', off: 'looks off', few: 'too few bits' }[histV(s)]}</span>
+            <span title="Does any bit predict the next one?">pair grid</span><span className={vCls(pairV(s))}>{{ fair: 'looks fair', off: 'pattern!', few: 'too few bits' }[pairV(s)]}</span>
+          </div>
+        </LfSection>
+        <div className="lf-btns" style={{ marginTop: 12 }}><button onClick={() => setCompare(v => !v)} className={`lf-btn${compare ? ' on' : ''}`} style={{ whiteSpace: 'normal', lineHeight: 1.15 }}>📊 Interactive charts: PRNG vs quantum</button></div>
+        {onContinue && <button onClick={onContinue} className="lf-next">Continue →</button>}
+        {onReplay && <button onClick={onReplay} className="lf-btn ghost sm" style={{ width: '100%', marginTop: 6 }}>↺ replay the cutscene</button>}
+      </LiveFrame>
 
       {/* call the next bit */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
-        className={`pointer-events-auto absolute bottom-3 flex items-center gap-3 px-4 py-2.5 ${glass} ${compare ? 'left-[21%] max-[1000px]:hidden' : 'left-1/2 -translate-x-1/2 max-[1000px]:left-[260px] max-[1000px]:translate-x-0'}`}>
+        className={`pointer-events-auto absolute bottom-3 flex items-center gap-3 px-4 py-2.5 ${glass} ${compare ? 'left-[316px] max-[1000px]:hidden' : 'left-1/2 -translate-x-1/2 max-[1000px]:left-[310px] max-[1000px]:translate-x-0'}`}>
         <div className="font-mono text-[10px] leading-tight tracking-[0.16em] text-[#f0883e]">CALL THE<br />NEXT BIT</div>
         {[0, 1].map(b => (
           <button key={b} onClick={() => call(b)} disabled={busy.current}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import LiveFrame, { LfLog, LfRange, LfRow, LfSection } from '../../../shell/LiveFrame';
 import type { Handoff } from '../cutscene/Cutscene';
 // @ts-ignore plain JS module shared with the cutscene
 import { PCG32 } from '../cutscene/pcg32.js';
@@ -168,60 +169,60 @@ export default function Sandbox({ handoff, onReplay }: { handoff: Handoff; onRep
     <div className="sbx">
       {toast && <div className="sbx-toast" role="status"><b>● LIVE</b> You're in the live demo now. Your turn: the controls are yours.</div>}
 
-      <aside className="sbx-panel" aria-label="Quantum number sandbox">
-        <div className="sbx-eyebrow">CHECKPOINT 06 · LIVE</div>
-        <h2>Make your own quantum number</h2>
-
-        <div className="sbx-tabs" role="tablist">
-          <button role="tab" aria-selected={mode === 'qubits'} onClick={() => setMode('qubits')}>Pick qubits</button>
-          <button role="tab" aria-selected={mode === 'range'} onClick={() => setMode('range')}>Pick a range</button>
+      <LiveFrame className="sbx-panel" side="right" title={<>Checkpoint 06 // Quantum number</>} tag="Live · make your own" label="Quantum number sandbox">
+        <div className="lf-grid2" role="tablist" style={{ marginTop: 12 }}>
+          <button role="tab" aria-selected={mode === 'qubits'} className={`lf-btn${mode === 'qubits' ? ' on' : ''}`} onClick={() => setMode('qubits')}>Pick qubits</button>
+          <button role="tab" aria-selected={mode === 'range'} className={`lf-btn${mode === 'range' ? ' on' : ''}`} onClick={() => setMode('range')}>Pick a range</button>
         </div>
 
-        {mode === 'qubits' ? (
-          <label className="sbx-field">
-            <span>How many qubits? <b>{n}</b></span>
-            <input type="range" min={0} max={MAXQ} value={n} onChange={e => setN(+e.target.value)} disabled={busy} />
-          </label>
-        ) : (
-          <div className="sbx-range">
-            <label>From <input type="number" value={low} onChange={e => setLow(Math.trunc(+e.target.value))} disabled={busy} /></label>
-            <label>to <input type="number" value={high} onChange={e => setHigh(Math.trunc(+e.target.value))} disabled={busy} /></label>
-            <small>{rangeOk ? `${rangeSize} numbers → ${qn} qubits give 0 to ${2 ** qn - 1}. Results past ${rangeSize - 1} are thrown away and measured again, so every number stays equally likely.` : `Choose a range of 1 to ${2 ** MAXQ} numbers.`}</small>
+        <LfSection title="Qubits & range">
+          {mode === 'qubits' ? (
+            <LfRow label="Qubits" value={n} htmlFor="sbx-n">
+              <LfRange id="sbx-n" min={0} max={MAXQ} value={n} onChange={e => setN(+e.target.value)} disabled={busy} />
+            </LfRow>
+          ) : (
+            <>
+              <LfRow label="From"><input className="lf-input" type="number" value={low} onChange={e => setLow(Math.trunc(+e.target.value))} disabled={busy} aria-label="From" /></LfRow>
+              <LfRow label="To"><input className="lf-input" type="number" value={high} onChange={e => setHigh(Math.trunc(+e.target.value))} disabled={busy} aria-label="To" /></LfRow>
+              <div className="lf-hint">{rangeOk ? `${rangeSize} numbers → ${qn} qubits give 0 to ${2 ** qn - 1}. Results past ${rangeSize - 1} are thrown away and measured again, so every number stays equally likely.` : `Choose a range of 1 to ${2 ** MAXQ} numbers.`}</div>
+            </>
+          )}
+          <div className="lf-stats" style={{ ['--cols' as string]: 2, marginTop: 8 }}>
+            <div><b>{(2 ** qn).toLocaleString()}</b><span>possible answers</span></div>
+            <div><b>{qn}</b><span>bit{qn === 1 ? '' : 's'} of randomness</span></div>
           </div>
-        )}
+        </LfSection>
 
-        <div className="sbx-facts">
-          <div><b>{(2 ** qn).toLocaleString()}</b><span>possible answers</span></div>
-          <div><b>{qn}</b><span>bit{qn === 1 ? '' : 's'} of randomness</span></div>
-        </div>
-
-        <label className="sbx-field">
-          <span>Where the bits come from</span>
-          <select value={src} onChange={e => setSrc(e.target.value as SourceId)} disabled={busy}>
+        <LfSection title="Bit source">
+          <select className="lf-input" value={src} onChange={e => setSrc(e.target.value as SourceId)} disabled={busy} aria-label="Where the bits come from">
             {sources.map(s => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}
           </select>
-        </label>
+          {check && <div className={`sbx-check ${check.ok ? 'ok' : 'bad'}`}>{check.ok ? '✓ ' : '⚠ '}{check.message}
+            {!check.ok && mode === 'qubits' && <button onClick={() => setN(check.recommended)}>Use {check.recommended}</button>}</div>}
+        </LfSection>
 
-        {check && <div className={`sbx-check ${check.ok ? 'ok' : 'bad'}`}>{check.ok ? '✓ ' : '⚠ '}{check.message}
-          {!check.ok && mode === 'qubits' && <button onClick={() => setN(check.recommended)}>Use {check.recommended}</button>}</div>}
-
-        <button className="sbx-measure" onClick={measure} disabled={busy || (!!check && !check.ok)}>{busy ? 'Measuring…' : 'MEASURE'}</button>
+        <button className="lf-primary sbx-measure" onClick={measure} disabled={busy || (!!check && !check.ok)}>{busy ? 'Measuring…' : 'MEASURE'}</button>
+        <div className="lf-caption">[ {src !== 'ibm' ? 'quantum odds · classical dice roll' : 'real quantum hardware'} ]</div>
         {err && <div className="sbx-check bad">{err}</div>}
 
-        <div className="sbx-prng">
-          <div className="sbx-eyebrow">COMPARE · PRNG</div>
-          <label>Seed <input type="number" value={seed} onChange={e => setSeed(Math.trunc(+e.target.value) || 0)} /></label>
-          <button onClick={runPrng}>Run PRNG</button>
-          {prngRuns.length > 0 && <small>Same seed, same answer: {prngRuns.join(' · ')}</small>}
-        </div>
+        <LfSection title="Compare · PRNG">
+          <LfRow label="Seed">
+            <input className="lf-input" type="number" value={seed} onChange={e => setSeed(Math.trunc(+e.target.value) || 0)} aria-label="Seed" />
+            <button className="lf-btn sm" onClick={runPrng}>Run PRNG</button>
+          </LfRow>
+        </LfSection>
 
-        <div className="sbx-row">
-          <button onClick={() => setCode('py')}>View the code</button>
-          <button onClick={() => { setMuted(m => { sfx.muted = !m; return !m; }); }}>{muted ? 'Sound off' : 'Sound on'}</button>
-          {onReplay && <button onClick={onReplay}>Replay cutscene</button>}
+        <LfLog title="Generator log">
+          {prngRuns.length > 0 ? <>Same seed, same answer: <b>{prngRuns.join(' · ')}</b><br /></> : null}
+          {SOURCE_LABEL[src]}{src !== 'ibm' ? ': the odds are quantum, the dice roll is classical.' : '.'}
+        </LfLog>
+
+        <div className="lf-btns" style={{ marginTop: 12 }}>
+          <button className="lf-btn" onClick={() => setCode('py')}>View the code</button>
+          <button className="lf-btn" onClick={() => { setMuted(m => { sfx.muted = !m; return !m; }); }}>{muted ? 'Sound off' : 'Sound on'}</button>
+          {onReplay && <button className="lf-btn" onClick={onReplay}>Replay cutscene</button>}
         </div>
-        <div className="sbx-label">{SOURCE_LABEL[src]}{src !== 'ibm' ? ' · the odds are quantum, the dice roll is classical' : ''}</div>
-      </aside>
+      </LiveFrame>
 
       {result && revealed && (
         <div className="sbx-sum" aria-live="polite">

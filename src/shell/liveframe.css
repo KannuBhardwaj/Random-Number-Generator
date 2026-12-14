@@ -1,0 +1,137 @@
+/* Shared live-demo control panel (see LiveFrame.tsx). Tapered sci-fi frame, site colours. */
+.lf { position: absolute; z-index: 4; pointer-events: auto; color: var(--ink, #eef1f6); font: 400 14px/1.4 Inter, system-ui, sans-serif;
+  display: flex; flex-direction: column; }
+.lf > * { animation: lf-in .7s cubic-bezier(.2,.8,.2,1) both; } /* on the children, so a chapter can still fade the panel with inline opacity */
+.lf-right { --lf-from: 26px; } .lf-left { --lf-from: -26px; }
+@keyframes lf-in { from { opacity: 0; transform: translateX(var(--lf-from)) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lf > * { animation: none; } }
+
+/* glass body, clipped to the tapered outline (C=26 top chamfer, T=16 taper, B=30 bottom chamfer) */
+.lf-bg { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%), linear-gradient(180deg, rgba(30,34,43,.86), rgba(12,14,19,.92));
+  backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 26px, calc(100% - 16px) calc(100% - 30px), calc(100% - 46px) 100%, 46px 100%, 16px calc(100% - 30px), 0 26px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.lf-art { position: absolute; left: -20px; top: -12px; pointer-events: none; overflow: visible; }
+
+.lf-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 20px 28px 34px; scrollbar-width: thin; scrollbar-color: rgba(220,228,240,.25) transparent; }
+.lf-body::-webkit-scrollbar { width: 4px; } .lf-body::-webkit-scrollbar-thumb { background: rgba(220,228,240,.25); }
+
+/* header: big condensed title + bracketed tag */
+.lf-head { padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line-dim, rgba(220,228,240,.16)); }
+.lf-title { font: 700 21px/1.05 var(--hud); letter-spacing: .03em; text-transform: uppercase; color: #fff; text-shadow: 0 0 14px rgba(255,255,255,.18); }
+.lf-tag { display: inline-block; margin-top: 7px; padding: 4px 8px; font: 700 11.5px/1 var(--hud); letter-spacing: .1em; text-transform: uppercase;
+  background: var(--accent, #f0883e); color: #14100c; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+
+/* section header with trailing hairline */
+.lf-sec { margin-top: 14px; }
+.lf-sec + .lf-sec { padding-top: 12px; border-top: 1px solid rgba(220,228,240,.1); }
+.lf-sec-h { display: flex; align-items: center; gap: 10px; margin: 0 0 9px; font: 700 15px/1 var(--hud); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.lf-sec-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(220,228,240,.35), rgba(220,228,240,0)); }
+
+/* label · big value · control rows */
+.lf-row { display: grid; grid-template-columns: minmax(84px, auto) auto 1fr; align-items: center; gap: 4px 10px; margin: 7px 0; }
+.lf-row-l { font: 600 13px/1.1 var(--hud); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-dim, #a7afbd); }
+.lf-row-v { font: 700 19px/1 var(--hud); color: #fff; min-width: 2ch; }
+.lf-row-c { min-width: 0; display: flex; gap: 6px; align-items: center; }
+.lf-row-c > * { min-width: 0; }
+.lf-label { display: block; font: 600 12.5px/1.2 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim, #a7afbd); margin: 10px 0 6px; }
+.lf-hint { font-size: 12px; line-height: 1.4; color: #9aa4b2; margin: 6px 2px 8px; }
+
+/* range */
+.lf-range { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; margin: 0; }
+.lf-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent, #f0883e) var(--p, 50%), rgba(220,228,240,.18) var(--p, 50%)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.lf-range::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(220,228,240,.18); }
+.lf-range::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent, #f0883e); }
+.lf-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff, #d4d9e1 60%, #9aa2ae); box-shadow: 0 0 0 2px rgba(240,136,62,.55), 0 0 12px rgba(240,136,62,.55); }
+.lf-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 35% 30%, #fff, #d4d9e1 60%, #9aa2ae); box-shadow: 0 0 0 2px rgba(240,136,62,.55), 0 0 12px rgba(240,136,62,.55); }
+.lf-range:disabled { opacity: .45; cursor: default; }
+.lf-range:focus-visible { outline: 1px dashed rgba(255,255,255,.6); outline-offset: 3px; }
+
+/* inputs */
+.lf-input { width: 100%; box-sizing: border-box; min-width: 0; background: rgba(5,7,10,.55); border: 1px solid rgba(220,228,240,.22); color: #fff;
+  padding: 7px 10px; font: 700 17px/1.1 var(--hud); letter-spacing: .06em; outline: none;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+.lf-input:focus { border-color: var(--accent, #f0883e); box-shadow: inset 0 0 12px rgba(240,136,62,.18); }
+.lf-input.bad { border-color: #e5534b; }
+select.lf-input { font-size: 15px; cursor: pointer; }
+select.lf-input option { background: #11141b; }
+
+/* secondary buttons + chips: chamfered, silver line, orange when on */
+.lf-btn { appearance: none; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  padding: 8px 10px; border: 1px solid rgba(220,228,240,.32); background: rgba(255,255,255,.04); color: #e9edf3;
+  font: 700 13.5px/1 var(--hud); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); transition: background .15s, color .15s, border-color .15s; }
+.lf-btn:hover:not(:disabled) { background: rgba(255,255,255,.11); border-color: rgba(220,228,240,.6); }
+.lf-btn.on { border-color: var(--accent, #f0883e); background: rgba(240,136,62,.16); color: #ffb27a; box-shadow: inset 0 0 14px rgba(240,136,62,.2); }
+.lf-btn.sm { flex: 0 0 auto; padding: 6px 9px; font-size: 12.5px; }
+.lf-btn.ghost { border-color: transparent; background: none; color: #9aa4b2; }
+.lf-btn.ghost:hover:not(:disabled) { color: #fff; background: none; }
+.lf-btn:disabled, .lf-primary:disabled { opacity: .42; cursor: default; }
+.lf-btn:focus-visible, .lf-primary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lf-btns { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+.lf-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+
+/* the big primary action: glossy orange slab with a key-hint corner */
+.lf-primary { appearance: none; position: relative; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  margin-top: 10px; padding: 13px 16px; border: 0; color: #1a0f06; font: 700 19px/1 var(--hud); letter-spacing: .1em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ffc08f 0%, #f59a55 45%, #e07a30 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.18), 0 0 24px rgba(240,136,62,.42);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  transition: filter .15s, transform .1s; }
+.lf-primary::before { content: '▶'; font-size: .7em; opacity: .75; }
+.lf-primary.no-icon::before { content: none; }
+.lf-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.lf-primary:active:not(:disabled) { transform: translateY(1px); }
+.lf-primary.inline { width: auto; margin-top: 0; padding: 10px 16px; font-size: 17px; }
+.lf-caption { margin-top: 5px; text-align: right; font: 600 10.5px/1 var(--hud); letter-spacing: .12em; text-transform: uppercase; color: #7f8898; }
+
+/* toggle switch row */
+.lf-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding: 9px 11px;
+  border: 1px solid rgba(220,228,240,.22); background: rgba(255,255,255,.03); font: 700 14px/1 var(--hud); letter-spacing: .09em; text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.lf-toggle.on { border-color: var(--accent, #f0883e); box-shadow: inset 0 0 16px rgba(240,136,62,.18); }
+.lf-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lf-toggle i { position: relative; flex: 0 0 34px; height: 16px; border-radius: 8px; background: rgba(220,228,240,.2); transition: background .2s; }
+.lf-toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #dfe4ea; transition: transform .2s; }
+.lf-toggle.on i { background: var(--accent, #f0883e); box-shadow: 0 0 10px rgba(240,136,62,.6); }
+.lf-toggle.on i::after { transform: translateX(18px); background: #fff; }
+.lf-toggle:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* stat tiles */
+.lf-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 6px; }
+.lf-stats > div { padding: 7px 6px; text-align: center; background: rgba(5,7,10,.45); border: 1px solid rgba(220,228,240,.12);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.lf-stats b { display: block; font: 700 20px/1.05 var(--hud); color: var(--accent, #f0883e); }
+.lf-stats span { display: block; margin-top: 3px; font: 600 10.5px/1.2 var(--hud); letter-spacing: .06em; text-transform: uppercase; color: #8b95a5; }
+
+/* readout list */
+.lf-readout { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font: 600 13px/1.25 var(--hud); letter-spacing: .05em; text-transform: uppercase; color: #9aa4b2; }
+.lf-readout > :nth-child(even) { text-align: right; color: #fff; }
+
+/* the log box */
+.lf-log { position: relative; margin-top: 16px; padding: 10px 12px 11px; border: 1px solid rgba(220,228,240,.24); background: rgba(0,0,0,.32);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); overflow: visible; }
+.lf-log-h { font: 700 13px/1 var(--hud); letter-spacing: .1em; text-transform: uppercase; color: #fff; margin-bottom: 5px; }
+.lf-log-b { font-size: 12.5px; line-height: 1.45; color: #c3cad5; min-height: 2.9em; }
+.lf-log-b b { color: #ffb27a; font-weight: 600; }
+.lf-star { position: absolute; right: 8px; top: 6px; width: 16px; height: 16px; fill: rgba(255,255,255,.55); filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); }
+
+/* continue / next link at the very bottom */
+.lf-next { appearance: none; width: 100%; margin-top: 10px; padding: 9px 12px; text-align: left; cursor: pointer; color: #e6e9ef; background: rgba(255,255,255,.04);
+  border: 1px solid rgba(220,228,240,.2); font: 600 14px/1.25 var(--hud); letter-spacing: .04em;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.lf-next:hover:not(:disabled) { border-color: var(--accent, #f0883e); color: #fff; }
+.lf-next:disabled { opacity: .42; cursor: default; }
+
+/* other floating boxes in a live demo can borrow the frame look without the taper */
+.lf-box { background: linear-gradient(180deg, rgba(30,34,43,.86), rgba(12,14,19,.92)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(220,228,240,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 40px rgba(0,0,0,.45);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); }
+
+@media (max-width: 760px) {
+  .lf-title { font-size: 18px; }
+  .lf-body { padding: 16px 22px 30px; }
+}
