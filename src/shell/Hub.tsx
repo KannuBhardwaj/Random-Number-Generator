@@ -47,10 +47,10 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
   };
   const hov = (id: string | null) => { setHover(id); hubRef.current?.setHover(id); if (id) chime(id === 'story' ? 1.5 : 1); };
 
-  const hs = (id: string, label: React.ReactNode, sub?: string, color = '#fff') => (
+  const hs = (id: string, label: React.ReactNode, sub?: string, color = '#fff', below = '14px') => (
     <button key={id} data-hs={id} ref={el => { hsRefs.current[id] = el; }} className="hotspot" aria-label={typeof label === 'string' ? label : id}
       onClick={() => enter(id)} onPointerEnter={() => hov(id)} onPointerLeave={() => hov(null)} onFocus={() => hov(id)} onBlur={() => hov(null)}>
-      <span className="hs-label" style={{ top: 'calc(100% + 14px)' }}>
+      <span className="hs-label" style={{ top: `calc(100% + ${below})` }}>
         <span style={{ display: 'block', font: '700 22px/1 var(--hud)', letterSpacing: '.12em', color, textShadow: `0 0 12px ${color}88` }}>{label}</span>
         {sub && <span style={{ display: 'block', marginTop: 4, font: '500 13px/1.2 var(--hud)', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--ink-dim)', opacity: hover === id ? 1 : .75 }}>{sub}</span>}
       </span>
@@ -61,8 +61,8 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
     <div className="fixed inset-0">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 overflow-hidden" style={{ pointerEvents: flying ? 'none' : 'auto' }}>
-        {hs('story', 'STORY', 'Checkpoints 1 → 6 in order', '#b9d0ff')}
-        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#ffb27a')}
+        {hs('story', 'STORY', 'Checkpoints 1 → 6 in order', '#b9d0ff', '16% + 10px')}
+        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#ffb27a', '16% + 10px')}
         {CHAPTERS.map(c => hs(`cp${c.n}`, String(c.n).padStart(2, '0'), c.title, visited.includes(c.n) ? '#8ff0c0' : '#ffb27a'))}
       </div>
 
