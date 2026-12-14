@@ -11,10 +11,10 @@ export const HUB_STEPS: Step[] = [
 ];
 
 // ---------- camera lessons (shown once, in the first checkpoint you open) ----------
-const cutsceneRunning = (startSel: () => Element | null) => inHost(h => (startSel() ? null : h));
+const cutsceneRunning = (startSel: () => Element | null) => inHost(h => ((window as any).__btbMode === 'video' || startSel() ? null : h));
 function cameraSteps(startSel: () => Element | null, director: () => Element | null): Step[] {
   return [
-    { kind: 'drag', once: 'cam-drag', target: cutsceneRunning(startSel), delay: 2500, title: 'Drag to look around', text: 'The cutscene keeps playing. The camera is yours: hold and drag anywhere on the scene.' },
+    { kind: 'drag', once: 'cam-drag', target: cutsceneRunning(startSel), delay: 2500, title: 'Drag to look around', text: 'The camera is yours: hold and drag anywhere on the 3D scene.' },
     { kind: 'zoom', once: 'cam-zoom', target: cutsceneRunning(startSel), title: 'Scroll to zoom', text: 'Mouse wheel or trackpad scroll. On a phone, pinch with two fingers.' },
     { kind: 'pan', once: 'cam-pan', target: cutsceneRunning(startSel), title: 'Right-drag to pan', text: 'Right mouse button (or Shift + drag). On a phone, drag with two fingers.' },
     { kind: 'click', once: 'cam-director', target: director, delay: 300, timeout: 5000, title: 'Back to the director', text: 'Lost? This puts the scripted camera back in charge. Feel free to wander again any time.' },
@@ -34,7 +34,7 @@ const dir = inHost(h => byText(/back to director view/i, 'button', h));
 const icon = (t: () => Element | null) => () => { const el = t(); if (!el) return null;
   const small = [...el.querySelectorAll('span, svg, div')].find(c => { const r = c.getBoundingClientRect(); return r.width > 30 && r.width < 220 && r.height > 30 && r.height < 220; });
   return small ?? el; };
-const play = (t: () => Element | null, n: string): Step => ({ kind: 'click', target: icon(t), delay: 500, title: `Press play`, text: `Checkpoint ${n} starts as a short 3D cutscene. Press play to start it.` });
+const play = (t: () => Element | null, n: string): Step => ({ kind: 'click', skipIf: () => (window as any).__btbMode !== '3d', timeout: 6000, target: icon(t), delay: 500, title: `Press play`, text: `Checkpoint ${n} starts as a short 3D cutscene. Press play to start it.` });
 const liveIntro = (t: () => Element | null): Step => ({ kind: 'info', target: t, delay: 1200, title: "You're in the live demo", text: 'Same scene, no loading. These controls are yours now.' });
 
 export const CHAPTER_STEPS: Record<number, Step[]> = {

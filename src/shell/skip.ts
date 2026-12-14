@@ -26,3 +26,6 @@ export function useSkipToLive(active: boolean, fn: () => void) {
     return () => { if (current === h) { current = null; emit(); } };
   }, [active]);
 }
+
+/** the currently registered skip action (if a cutscene is on screen) */
+export const currentSkip = () => current;

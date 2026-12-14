@@ -5,22 +5,38 @@ import Tutorial from '../tutorial/Tutorial';
 import { CHAPTER_STEPS } from '../tutorial/scripts';
 import Menu from './Menu';
 import SkipToLive from './SkipToLive';
+import VideoStage from './VideoStage';
+import { currentSkip } from './skip';
 
-const C = {
-  1: lazy(() => import('../chapters/01-galton/Chapter01')),
-  2: lazy(() => import('../chapters/02-entropy/index')),
-  3: lazy(() => import('../chapters/03-beam-splitter/Chapter03')),
-  4: lazy(() => import('../chapters/04-double-slit/index')),
-  5: lazy(() => import('../chapters/05-randomness-test/index')),
-  6: lazy(() => import('../chapters/06-sandbox/index')),
-} as Record<number, React.LazyExoticComponent<React.ComponentType<{ onComplete?: () => void }>>>;
+const L: Record<number, () => Promise<{ default: React.ComponentType<{ onComplete?: () => void }> }>> = {
+  1: () => import('../chapters/01-galton/Chapter01'),
+  2: () => import('../chapters/02-entropy/index'),
+  3: () => import('../chapters/03-beam-splitter/Chapter03'),
+  4: () => import('../chapters/04-double-slit/index'),
+  5: () => import('../chapters/05-randomness-test/index'),
+  6: () => import('../chapters/06-sandbox/index'),
+};
+const C = Object.fromEntries(Object.entries(L).map(([k, f]) => [k, lazy(f)])) as Record<number, React.LazyExoticComponent<React.ComponentType<{ onComplete?: () => void }>>>;
+
+/** 'video' = the voiced film, then 'live' = the 3D scene jumped straight to its live demo; '3d' = the real-time 3D cutscene */
+type Mode = 'video' | 'live' | '3d';
 
 export default function ChapterPage({ n }: { n: number }) {
   const Chapter = C[n];
   const ch = CHAPTERS[n - 1];
   const story = sessionStorage.getItem('btb.mode') === 'story';
   const [chrome, setChrome] = useState(false);
-  useEffect(() => { store.visit(n); }, [n]);
+  const [mode, setMode] = useState<Mode>('video');
+  const [endCard, setEndCard] = useState(false);
+  useEffect(() => { if (n !== 2) return; const id = setInterval(() => setEndCard(!![...document.querySelectorAll('#chapter-host button')].find(b => /^Continue/.test((b.textContent || '').trim()))), 500); return () => clearInterval(id); }, [n]);
+  useEffect(() => { store.visit(n); L[n]?.(); /* fetch the 3D scene while the film plays */ }, [n]);
+  (window as any).__btbMode = mode;
+  // after the film: let the 3D scene mount, then fire its own skip so it lands on the live-demo hand-off
+  useEffect(() => {
+    if (mode !== 'live') return; let tries = 0;
+    const id = setInterval(() => { const f = currentSkip(); if (f) { clearInterval(id); f(); } else if (++tries > 60) clearInterval(id); }, 250);
+    return () => clearInterval(id);
+  }, [mode]);
   const next = () => (n < 6 ? navigate(`/cp/${n + 1}`) : navigate('/custom'));
   // checkpoint 6 calls onComplete at its handoff (not a "next" button), so it doesn't navigate
   const onComplete = n === 6 ? undefined : next;
@@ -28,9 +44,11 @@ export default function ChapterPage({ n }: { n: number }) {
   return (
     <div className="fixed inset-0 bg-[#0b0d12]">
       <div id="chapter-host" className="absolute inset-0 grid place-items-center overflow-hidden">
-        <Suspense fallback={<Loading n={n} title={ch.title} />}>
-          <div style={{ position: 'absolute', inset: 0 }}><Chapter onComplete={onComplete} /></div>
-        </Suspense>
+        {mode === 'video'
+          ? <VideoStage n={n} title={ch.title} liveLabel={n === 2 ? 'Skip' : 'Skip to live demo'} onDone={() => setMode('live')} onWatch3D={() => setMode('3d')} />
+          : <Suspense fallback={<Loading n={n} title={ch.title} />}>
+              <div style={{ position: 'absolute', inset: 0 }}><Chapter onComplete={onComplete} /></div>
+            </Suspense>}
       </div>
 
       {/* shell chrome: a thin pull-down tab at the very top edge (outside every chapter's panels) */}
@@ -52,7 +70,11 @@ export default function ChapterPage({ n }: { n: number }) {
           {chrome ? '▴ HIDE' : `▾ CHECKPOINT ${String(n).padStart(2, '0')} / 06`}
         </button>
       </div>
-      <SkipToLive />
+      {mode === '3d' && <SkipToLive />}
+      {/* checkpoint 2 has no live demo: always offer the way on, so nobody gets stuck */}
+      {n === 2 && mode !== 'video' && !endCard && (
+        <button onClick={next} className="hud-btn fixed bottom-[92px] right-5 z-[56] !px-3 !py-2 !text-[13px]" style={{ background: 'rgba(14,16,21,.72)' }}>Next: checkpoint 03 ▸</button>
+      )}
       <Tutorial key={n} id={`cp${n}`} steps={CHAPTER_STEPS[n]} />
     </div>
   );
