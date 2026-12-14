@@ -1,0 +1,37 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Main,Inter,30,&H00FFFFFF,&H00FFFFFF,&H5A0B0D12,&H00000000,0,0,0,0,100,100,0,0,3,9,0,2,60,60,34,1
+Style: Friend,Inter,30,&H0083B3F0,&H00FFFFFF,&H5A0B0D12,&H00000000,0,1,0,0,100,100,0,0,3,9,0,2,60,60,34,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:04.60,0:00:06.95,Main,,0,0,0,,One spray of perfume.\NBillions of molecules.
+Dialogue: 0,0:00:07.05,0:00:09.10,Main,,0,0,0,,Let’s follow just one of them.
+Dialogue: 0,0:00:09.20,0:00:13.65,Main,,0,0,0,,Right now, I know exactly where it is.\NIn a few seconds, I won’t.
+Dialogue: 0,0:00:14.65,0:00:17.30,Main,,0,0,0,,Picture the room as a chessboard:\Nsixty-four squares.
+Dialogue: 0,0:00:17.40,0:00:20.95,Main,,0,0,0,,Right after the spray, it’s all\Nover one square. No guessing.
+Dialogue: 0,0:00:21.75,0:00:23.50,Main,,0,0,0,,But molecules don’t sit still.
+Dialogue: 0,0:00:23.60,0:00:26.85,Main,,0,0,0,,They bounce off air molecules\Nbillions of times a second.
+Dialogue: 0,0:00:26.95,0:00:30.50,Main,,0,0,0,,Soon it could be over two squares.\NThen four. Then sixteen.
+Dialogue: 0,0:00:30.60,0:00:35.95,Main,,0,0,0,,The chance on any one square goes down.\NWhat goes up is how much we don’t know.
+Dialogue: 0,0:00:36.75,0:00:40.00,Main,,0,0,0,,How many yes-or-no questions\Nwould you need to find it?
+Dialogue: 0,0:00:40.10,0:00:41.55,Main,,0,0,0,,One square? Zero questions.
+Dialogue: 0,0:00:41.65,0:00:43.40,Main,,0,0,0,,Two squares? One. Four? Two.
+Dialogue: 0,0:00:43.50,0:00:44.80,Main,,0,0,0,,All sixty-four? Six.
+Dialogue: 0,0:00:44.90,0:00:48.45,Main,,0,0,0,,Physicists call this entropy:\None bit per question you can’t answer.
+Dialogue: 0,0:00:49.35,0:00:53.20,Main,,0,0,0,,In 1814, Pierre-Simon Laplace imagined\Na mind that knew where everything started,
+Dialogue: 0,0:00:53.30,0:00:57.75,Main,,0,0,0,,how fast it moved, every law of motion.\NFor it, nothing would be uncertain.
+Dialogue: 0,0:00:57.85,0:01:00.20,Main,,0,0,0,,Laplace’s demon.\NCould it find our molecule?
+Dialogue: 0,0:01:01.90,0:01:06.05,Main,,0,0,0,,Yes. Given the exact starting conditions,\Nit works out every bounce. Zero bits.
+Dialogue: 0,0:01:06.15,0:01:09.70,Main,,0,0,0,,The room still looks mixed.\NFor the demon, there’s no mystery.
+Dialogue: 0,0:01:09.80,0:01:11.85,Main,,0,0,0,,The starting conditions are the seed.
+Dialogue: 0,0:01:12.65,0:01:16.50,Main,,0,0,0,,I’m simplifying: real gases are chaotic,\Nand the tiniest error changes everything.
+Dialogue: 0,0:01:17.40,0:01:20.35,Main,,0,0,0,,So is there randomness\Neven a demon couldn’t predict?
+Dialogue: 0,0:01:20.45,0:01:24.30,Main,,0,0,0,,A cloud over just two squares.\NOne bit. And no seed, anywhere.
+Dialogue: 0,0:01:24.40,0:01:28.25,Main,,0,0,0,,To find it: one particle of light…\Nand a piece of glass.

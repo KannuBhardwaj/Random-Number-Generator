@@ -1,0 +1,87 @@
+{
+ "cutscene": "src/chapters/02-entropy/cutscene",
+ "duration": 90.35,
+ "note": "Each recorded block should start at voiceStart and fit in voiceWindow seconds. If a recording runs longer, change the timing in timeline.ts (scene, subtitles and audio follow it), then re-run tools/meta.ts, tools/sfx.py and tools/subs.mjs.",
+ "blocks": [
+  {
+   "file": "cp2-01.wav",
+   "block": 1,
+   "name": "Spray",
+   "blockStart": 0,
+   "voiceStart": 4.6,
+   "blockEnd": 14.15,
+   "voiceWindow": 9.55,
+   "music": "calm"
+  },
+  {
+   "file": "cp2-02.wav",
+   "block": 2,
+   "name": "One square",
+   "blockStart": 14.15,
+   "voiceStart": 14.65,
+   "blockEnd": 21.45,
+   "voiceWindow": 6.8,
+   "music": "calm"
+  },
+  {
+   "file": "cp2-03.wav",
+   "block": 3,
+   "name": "It spreads",
+   "blockStart": 21.45,
+   "voiceStart": 21.75,
+   "blockEnd": 36.45,
+   "voiceWindow": 14.7,
+   "music": "tension"
+  },
+  {
+   "file": "cp2-04.wav",
+   "block": 4,
+   "name": "Bits",
+   "blockStart": 36.45,
+   "voiceStart": 36.75,
+   "blockEnd": 48.95,
+   "voiceWindow": 12.2,
+   "music": "tension"
+  },
+  {
+   "file": "cp2-05.wav",
+   "block": 5,
+   "name": "Laplace",
+   "blockStart": 48.95,
+   "voiceStart": 49.35,
+   "blockEnd": 60.7,
+   "voiceWindow": 11.35,
+   "music": "tension"
+  },
+  {
+   "file": "cp2-06.wav",
+   "block": 6,
+   "name": "The demon",
+   "blockStart": 60.7,
+   "voiceStart": 61.9,
+   "blockEnd": 72.35,
+   "voiceWindow": 10.45,
+   "music": "release"
+  },
+  {
+   "file": "cp2-07.wav",
+   "block": 7,
+   "name": "Honest flag",
+   "blockStart": 72.35,
+   "voiceStart": 72.65,
+   "blockEnd": 77,
+   "voiceWindow": 4.35,
+   "music": "calm"
+  },
+  {
+   "file": "cp2-08.wav",
+   "block": 8,
+   "name": "Next",
+   "blockStart": 77,
+   "voiceStart": 77.4,
+   "blockEnd": 90.35,
+   "voiceWindow": 12.95,
+   "music": "calm"
+  }
+ ]
+}

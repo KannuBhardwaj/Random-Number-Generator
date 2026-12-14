@@ -1,0 +1,99 @@
+WEBVTT
+
+00:00:01.200 --> 00:00:03.400
+I drew where this ball would land…
+
+00:00:03.600 --> 00:00:06.000
+…before I let it go.
+
+00:00:07.800 --> 00:00:09.200
+How did I know?
+
+00:00:09.400 --> 00:00:11.300
+By the end of this, you’ll be able to do
+it too.
+
+00:00:11.800 --> 00:00:15.400
+This is a Galton board. In the 1870s,
+Francis Galton built one to show something
+that amazed him.
+
+00:00:15.600 --> 00:00:17.700
+At every peg… it bounces left, or right.
+
+00:00:18.500 --> 00:00:20.400
+One peg. Where will the next ball go?
+
+00:00:20.800 --> 00:00:22.200
+Honestly? You can’t say.
+
+00:00:22.500 --> 00:00:25.600
+About half go left, half go right. A coin
+toss.
+
+00:00:26.300 --> 00:00:28.000
+So add more rows, and drop hundreds.
+
+00:00:28.200 --> 00:00:30.000
+They don’t spread out evenly.
+
+00:00:30.200 --> 00:00:32.800
+They pile up in the middle… into this
+hill.
+
+00:00:33.000 --> 00:00:36.600
+Galton called it a “wonderful form of
+cosmic order”.
+
+00:00:37.200 --> 00:00:40.000
+Lots of ways to reach the middle: a few
+lefts, a few rights, any order.
+
+00:00:40.200 --> 00:00:44.000
+Only one way to reach the edge: every
+bounce the same way.
+
+00:00:45.200 --> 00:00:46.600
+But here’s the problem.
+
+00:00:46.800 --> 00:00:49.400
+A computer has no real ball. Nothing to
+bounce.
+
+00:00:49.600 --> 00:00:53.000
+So who decides left or right? A program
+can’t flip a coin.
+
+00:00:54.600 --> 00:00:57.000
+It starts from a number: the seed.
+
+00:00:57.200 --> 00:00:59.800
+A recipe turns it into ones and zeros that
+look random.
+
+00:01:00.000 --> 00:01:02.200
+One: bounce right. Zero: bounce left.
+
+00:01:05.600 --> 00:01:07.600
+Same seed again?
+
+00:01:07.800 --> 00:01:09.800
+Same bits… same bounces… same bin.
+
+00:01:10.000 --> 00:01:11.400
+Every. Single. Time.
+
+00:01:11.800 --> 00:01:14.200
+So if you know the seed… where will it
+land?
+
+00:01:18.800 --> 00:01:20.400
+Right where we said.
+
+00:01:20.600 --> 00:01:23.600
+That’s how I knew. It was decided the
+moment the seed was chosen.
+
+00:01:23.800 --> 00:01:26.800
+Your turn. Pick a seed and try to catch it
+out.

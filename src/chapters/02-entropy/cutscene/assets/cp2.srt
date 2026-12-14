@@ -1,0 +1,114 @@
+1
+00:00:04,600 --> 00:00:06,950
+One spray of perfume.
+Billions of molecules.
+
+2
+00:00:07,050 --> 00:00:09,100
+Let’s follow just one of them.
+
+3
+00:00:09,200 --> 00:00:13,650
+Right now, I know exactly where it is.
+In a few seconds, I won’t.
+
+4
+00:00:14,650 --> 00:00:17,300
+Picture the room as a chessboard:
+sixty-four squares.
+
+5
+00:00:17,400 --> 00:00:20,950
+Right after the spray, it’s all
+over one square. No guessing.
+
+6
+00:00:21,750 --> 00:00:23,500
+But molecules don’t sit still.
+
+7
+00:00:23,600 --> 00:00:26,850
+They bounce off air molecules
+billions of times a second.
+
+8
+00:00:26,950 --> 00:00:30,500
+Soon it could be over two squares.
+Then four. Then sixteen.
+
+9
+00:00:30,600 --> 00:00:35,950
+The chance on any one square goes down.
+What goes up is how much we don’t know.
+
+10
+00:00:36,750 --> 00:00:39,000
+How many yes-or-no questions
+would you need to find it?
+
+11
+00:00:40,100 --> 00:00:41,550
+One square? Zero questions.
+
+12
+00:00:41,650 --> 00:00:43,400
+Two squares? One. Four? Two.
+
+13
+00:00:43,500 --> 00:00:44,800
+All sixty-four? Six.
+
+14
+00:00:44,900 --> 00:00:48,450
+Physicists call this entropy:
+one bit per question you can’t answer.
+
+15
+00:00:49,350 --> 00:00:53,200
+In 1814, Pierre-Simon Laplace imagined
+a mind that knew where everything started,
+
+16
+00:00:53,300 --> 00:00:57,750
+how fast it moved, every law of motion.
+For it, nothing would be uncertain.
+
+17
+00:00:57,850 --> 00:01:00,200
+Laplace’s demon.
+Could it find our molecule?
+
+18
+00:01:01,900 --> 00:01:06,050
+Yes. Given the exact starting conditions,
+it works out every bounce. Zero bits.
+
+19
+00:01:06,150 --> 00:01:09,700
+The room still looks mixed.
+For the demon, there’s no mystery.
+
+20
+00:01:09,800 --> 00:01:11,850
+The starting conditions are the seed.
+
+21
+00:01:12,650 --> 00:01:16,500
+I’m simplifying: real gases are chaotic,
+and the tiniest error changes everything.
+
+22
+00:01:17,400 --> 00:01:20,350
+So is there randomness
+even a demon couldn’t predict?
+
+23
+00:01:20,450 --> 00:01:24,300
+A cloud over just two squares.
+One bit. And no seed, anywhere.
+
+24
+00:01:24,400 --> 00:01:28,250
+To find it: one particle of light…
+and a piece of glass.
+

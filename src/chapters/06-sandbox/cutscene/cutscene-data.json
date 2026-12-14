@@ -1,0 +1,318 @@
+{
+ "note": "Generated from video/cp6 build (cutmeta.py). Times in seconds on the SHORT timeline, except segments [oldStart, oldEnd, speed] which map onto stage.js times.",
+ "segments": [
+  [
+   0,
+   7.0,
+   1
+  ],
+  [
+   15.0,
+   17.9,
+   1
+  ],
+  [
+   28.9,
+   36.9,
+   1
+  ],
+  [
+   57.1,
+   60.0,
+   1
+  ],
+  [
+   60.0,
+   63.4,
+   1
+  ],
+  [
+   76.5,
+   84.0,
+   1.4
+  ],
+  [
+   84.0,
+   88.0,
+   1
+  ],
+  [
+   88.0,
+   91.6,
+   1
+  ],
+  [
+   91.6,
+   98.4,
+   1.3
+  ],
+  [
+   98.4,
+   104.4,
+   1
+  ],
+  [
+   110.3,
+   120.0,
+   1
+  ],
+  [
+   122.9,
+   126.0,
+   1
+  ],
+  [
+   128.8,
+   132.3,
+   1
+  ],
+  [
+   135.9,
+   142.0,
+   1
+  ],
+  [
+   162.2,
+   176.0,
+   1
+  ],
+  [
+   176.0,
+   179.6,
+   1.4
+  ],
+  [
+   182.7,
+   187.0,
+   1.4
+  ],
+  [
+   187.0,
+   193.2,
+   1
+  ],
+  [
+   193.2,
+   196.0,
+   1
+  ]
+ ],
+ "videoEnd": 96.431,
+ "subs": [
+  {
+   "a": 0.4,
+   "b": 3.6,
+   "text": "In a minute, you're going to make a number"
+  },
+  {
+   "a": 3.6,
+   "b": 6.8,
+   "text": "that nobody in the universe\ncould have predicted."
+  },
+  {
+   "a": 7.0,
+   "b": 9.8,
+   "text": "...we need to go back to the seed."
+  },
+  {
+   "a": 10.0,
+   "b": 13.6,
+   "text": "Watch. Seed 2026. It says... 4."
+  },
+  {
+   "a": 13.8,
+   "b": 17.8,
+   "text": "Same seed again... 4. Again... 4."
+  },
+  {
+   "a": 18.0,
+   "b": 20.6,
+   "text": "But what if there was no recipe at all?"
+  },
+  {
+   "a": 21.2,
+   "b": 24.2,
+   "text": "Pick how many qubits you want."
+  },
+  {
+   "a": 24.271,
+   "b": 26.843,
+   "text": "Now slide it up to seven. Every qubit\nyou add doubles the possible answers."
+  },
+  {
+   "a": 26.843,
+   "b": 29.271,
+   "text": "Two, four, eight..."
+  },
+  {
+   "a": 29.557,
+   "b": 33.157,
+   "text": "Seven qubits:\none hundred and twenty-eight."
+  },
+  {
+   "a": 33.957,
+   "b": 37.157,
+   "text": "Each qubit starts as a definite zero."
+  },
+  {
+   "a": 37.311,
+   "b": 39.311,
+   "text": "Then it goes through a Hadamard gate,"
+  },
+  {
+   "a": 39.311,
+   "b": 41.926,
+   "text": "which does to the qubit what\nthe beam splitter did to the photon."
+  },
+  {
+   "a": 42.388,
+   "b": 45.388,
+   "text": "Now it isn't zero. It isn't one."
+  },
+  {
+   "a": 45.388,
+   "b": 48.388,
+   "text": "And it isn't secretly one of them."
+  },
+  {
+   "a": 48.688,
+   "b": 50.888,
+   "text": "Press Measure."
+  },
+  {
+   "a": 52.488,
+   "b": 55.288,
+   "text": "This is the moment the answer is made."
+  },
+  {
+   "a": 55.288,
+   "b": 57.888,
+   "text": "Right now. One qubit at a time."
+  },
+  {
+   "a": 58.188,
+   "b": 60.988,
+   "text": "The laws of physics only gave the odds.\nFifty-fifty."
+  },
+  {
+   "a": 61.188,
+   "b": 64.588,
+   "text": "Each place is worth double\nthe one to its right."
+  },
+  {
+   "a": 64.788,
+   "b": 67.788,
+   "text": "Add up the places that came out as 1..."
+  },
+  {
+   "a": 67.788,
+   "b": 70.588,
+   "text": "...and that's your number."
+  },
+  {
+   "a": 70.988,
+   "b": 73.188,
+   "text": "Run them both again."
+  },
+  {
+   "a": 73.388,
+   "b": 76.188,
+   "text": "The seed gives 4. Again, 4."
+  },
+  {
+   "a": 78.188,
+   "b": 80.988,
+   "text": "The qubits give something new."
+  },
+  {
+   "a": 81.188,
+   "b": 84.388,
+   "text": "There's no seed to find...\nbecause there is no seed."
+  },
+  {
+   "a": 84.874,
+   "b": 87.159,
+   "text": "The ball on the Galton board\nknew where it would land."
+  },
+  {
+   "a": 87.231,
+   "b": 90.088,
+   "text": "This number didn't exist\nuntil you pressed that button."
+  },
+  {
+   "a": 90.631,
+   "b": 93.231,
+   "text": "It's yours."
+  },
+  {
+   "a": 93.231,
+   "b": 95.831,
+   "text": "Take it home."
+  }
+ ],
+ "blocks": [
+  {
+   "block": 1,
+   "name": "01 Hook",
+   "start": 0.0,
+   "end": 9.9,
+   "file": "cp6-01.wav"
+  },
+  {
+   "block": 2,
+   "name": "02 The seed",
+   "start": 9.9,
+   "end": 17.9,
+   "file": "cp6-02.wav"
+  },
+  {
+   "block": 3,
+   "name": "03 No recipe?",
+   "start": 17.9,
+   "end": 20.8,
+   "file": "cp6-03.wav"
+  },
+  {
+   "block": 4,
+   "name": "04 Pick your qubits",
+   "start": 20.8,
+   "end": 33.56,
+   "file": "cp6-04.wav"
+  },
+  {
+   "block": 5,
+   "name": "05 Superposition (Hadamard)",
+   "start": 33.56,
+   "end": 48.39,
+   "file": "cp6-05.wav"
+  },
+  {
+   "block": 6,
+   "name": "06 Measure",
+   "start": 48.39,
+   "end": 61.19,
+   "file": "cp6-06.wav"
+  },
+  {
+   "block": 7,
+   "name": "07 Your own maths",
+   "start": 61.19,
+   "end": 70.79,
+   "file": "cp6-07.wav"
+  },
+  {
+   "block": 8,
+   "name": "08 Rerun, the proof",
+   "start": 70.79,
+   "end": 84.59,
+   "file": "cp6-08.wav"
+  },
+  {
+   "block": 9,
+   "name": "09 Souvenir",
+   "start": 84.59,
+   "end": 96.43,
+   "file": "cp6-09.wav"
+  }
+ ]
+}

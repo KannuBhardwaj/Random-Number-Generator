@@ -1,0 +1,65 @@
+
+<div id="eyebrow">CHECKPOINT 03 · THE BEAM SPLITTER</div>
+<div id="tag">SIMULATION · OPTICAL ANALOGY</div>
+<div id="bits"><small>BITS SO FAR</small><span id="bitstr"></span></div>
+<div id="labels"></div>
+<div id="bubbleLbl">ZOOM · AT THE MIRROR</div>
+
+<div class="card" id="story">
+  <div class="k">A TRUE STORY</div>
+  <div class="yr">1986</div>
+  <p>Philippe Grangier, Gérard Roger and Alain Aspect, near Paris, send single photons at a beam splitter, with a detector on each side.</p>
+  <p>Each photon is counted in <b>one</b> detector or the other. Coincidences, where both click at once, almost vanish.</p>
+  <div class="nobel">Nobel Prize in Physics 2022<span>Aspect, Clauser, Zeilinger, for experiments with entangled photons</span></div>
+</div>
+<div class="card" id="both"><div class="k">BOTH AT ONCE</div><div class="n">0</div><div class="s">times both detectors clicked<br>for the same photon</div></div>
+
+<div class="card" id="eq">
+  <div class="k">SUPERPOSITION · ONE PHOTON (IDEALISED)</div>
+  <div class="f">( |path 0⟩ + |path 1⟩ ) / √2</div>
+  <div class="m"><span>→ D0 · 50%</span><span>→ D1 · 50%</span></div>
+</div>
+<div class="card" id="circ">
+  <div class="k">SAME THING, AS A QUANTUM CIRCUIT</div>
+  <svg width="268" height="62" viewBox="0 0 268 62">
+    <text x="2" y="36" fill="#c9d1dc" font-family="DejaVu Serif" font-size="18">|0⟩</text>
+    <line x1="36" y1="31" x2="250" y2="31" stroke="#5b6476" stroke-width="2"/>
+    <rect id="cH" x="80" y="12" width="40" height="38" rx="6" fill="#0b0d12" stroke="#f0883e" stroke-width="2"/>
+    <text x="100" y="38" fill="#e6e9ef" font-family="Inter" font-weight="700" font-size="19" text-anchor="middle">H</text>
+    <rect id="cM" x="160" y="12" width="46" height="38" rx="6" fill="#0b0d12" stroke="#5b6476" stroke-width="2"/>
+    <path d="M168 42 A15 15 0 0 1 198 42" fill="none" stroke="#c9d1dc" stroke-width="2"/>
+    <line x1="183" y1="42" x2="194" y2="22" stroke="#c9d1dc" stroke-width="2"/>
+    <text id="cOut" x="236" y="38" fill="#f0883e" font-family="DejaVu Sans Mono" font-weight="700" font-size="18" text-anchor="middle"></text>
+  </svg>
+  <div class="mono" style="font-size:11px;color:#8b95a5;letter-spacing:.08em">beam splitter = H · detector = measure</div>
+</div>
+
+<div class="card" id="ctrl">
+  <div class="k">EXAMPLE RUN</div>
+  <div style="font:500 14px Inter;color:#c9d1dc">Photons to fire</div>
+  <div class="in"><div class="box">1,000</div><div class="btn" id="firebtn">FIRE</div></div>
+  <div class="hint">In the app, you pick this number.</div>
+</div>
+<div class="card" id="hud">
+  <div class="k">LIVE COUNT · SIMULATED</div>
+  <div class="row"><span class="lab">D0 · BIT 0</span><span class="big" id="h0">0</span></div>
+  <div class="row"><span class="lab">D1 · BIT 1</span><span class="big" id="h1">0</span></div>
+  <div class="bar"><div id="b0" style="background:#f0883e;width:50%"></div><div id="b1" style="background:#5b8def;width:50%"></div></div>
+  <div class="row"><span class="lab">FIRED</span><span class="mono" id="hn" style="font-size:16px">0</span></div>
+  <div class="row"><span class="lab">ENTROPY (ESTIMATE)<br><span style="letter-spacing:0;font-family:Inter;font-size:11px">1 = totally unpredictable</span></span><span class="mono" id="hH" style="font-size:16px">–</span></div>
+  <div class="note" id="hnote"></div>
+  <svg id="wob" width="290" height="96" viewBox="0 0 290 96" style="margin-top:8px"></svg>
+</div>
+
+<div class="card" id="honest">
+  <div class="c"><div class="k">IN THIS DEMO</div><p>The clicks are <b>simulated</b>: your browser's random number generator stands in for the photon.</p></div>
+  <div class="c"><div class="k">IN A REAL QRNG</div><p>Real single photons hit real detectors. The randomness comes from <b>physics</b>, not code.</p></div>
+  <div class="fine">Simplified: a real mirror also shifts the phase (the timing) of the reflected wave.<br>Up to that phase, a 50:50 beam splitter acts as a Hadamard gate.</div>
+</div>
+
+<div id="title"><b>One photon, two doors</b><i>CHECKPOINT 03 · THE BEAM SPLITTER</i></div>
+<div id="next"><i>NEXT · CHECKPOINT 04</i><b>Peek, or don't peek?</b></div>
+<div id="dots" class="card" style="left:48px;top:auto;bottom:96px;width:290px;padding:10px 14px;font:400 13px Inter;color:#c9d1dc">Each dot is one photon, fired one at a time.</div>
+<div id="rew">◀◀ REWIND</div>
+<div id="sub"></div>
+<div id="veil"></div>
