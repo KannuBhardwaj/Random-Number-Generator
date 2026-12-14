@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSkipToLive } from '../../../shell/skip';
+import { useSkipToLive, wantsAutoplay } from '../../../shell/skip';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 // @ts-ignore  plain JS module shared with the MP4 renderer
@@ -136,6 +136,8 @@ export default function Cutscene({ onHandoff, voice = [], live = false }: Cutsce
     const a = audioRef.current; if (a && isFinite(a.duration)) { if (v < a.duration) { a.currentTime = v; if (s.playing && a.paused) a.play().catch(() => {}); } else a.pause(); }
   };
   const backToDirector = () => startBlend();
+  // no start screen: the cutscene begins as soon as the checkpoint opens
+  useEffect(() => { if (wantsAutoplay()) play(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // shell "Skip to live demo": stop the narration and jump to the end; the loop then hands over to the sandbox
   useSkipToLive(!live && !handed, () => {
     pause(); setStarted(true);

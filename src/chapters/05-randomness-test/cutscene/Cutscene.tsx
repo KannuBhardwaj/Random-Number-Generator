@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSkipToLive } from '../../../shell/skip';
+import { useSkipToLive, wantsAutoplay } from '../../../shell/skip';
 import { AnimatePresence, motion } from 'framer-motion';
 import { createCutscene, type CutsceneApi } from './engine/engine.js';
 import audioUrl from './assets/cp5-audio.m4a';
@@ -104,6 +104,9 @@ export default function Cutscene({ onComplete, children }: CutsceneProps) {
   const pause = useCallback(() => { clock.current.playing = false; setPlaying(false); audioRef.current?.pause(); }, []);
   const seek = useCallback((t: number) => { const c = clock.current; c.t = t; if (audioRef.current) audioRef.current.currentTime = t; }, []);
   const replay = useCallback(() => { apiRef.current?.exitDemo(); apiRef.current?.director(); setHandedOff(false); seek(0); play(); }, [play, seek]);
+
+  // no start screen: the cutscene begins as soon as the scene is built
+  useEffect(() => { if (api && wantsAutoplay()) play(); }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // shell "Skip to live demo": stop the narration, jump to the last frame and hand off
   useSkipToLive(!!api && !handedOff, () => {

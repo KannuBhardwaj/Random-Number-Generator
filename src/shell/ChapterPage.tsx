@@ -73,7 +73,7 @@ export default function ChapterPage({ n }: { n: number }) {
       {mode === '3d' && <SkipToLive />}
       {/* checkpoint 2 has no live demo: always offer the way on, so nobody gets stuck */}
       {n === 2 && mode !== 'video' && !endCard && (
-        <button onClick={next} className="hud-btn fixed bottom-[92px] right-5 z-[56] !px-3 !py-2 !text-[13px]" style={{ background: 'rgba(14,16,21,.72)' }}>Next: checkpoint 03 ▸</button>
+        <button onClick={next} className="hud-btn fixed bottom-[112px] right-5 z-[56] !px-3 !py-2 !text-[13px]" style={{ background: 'rgba(14,16,21,.72)' }}>Next: checkpoint 03 ▸</button>
       )}
       <Tutorial key={n} id={`cp${n}`} steps={CHAPTER_STEPS[n]} />
     </div>

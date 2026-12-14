@@ -7,7 +7,7 @@ import { BLOCKS, END } from './timeline';
 import { GaltonDemo } from '../demo/GaltonDemo';
 import DemoPanel from '../demo/DemoPanel';
 import './cutscene.css';
-import { useSkipToLive } from '../../../shell/skip';
+import { useSkipToLive, wantsAutoplay } from '../../../shell/skip';
 
 export type HandoffApi = {
   /** The live scene: the demo keeps drawing it (same board, ball, camera). */
@@ -118,6 +118,8 @@ export default function Cutscene({ musicUrl = import.meta.env.BASE_URL + 'audio/
     let t = from ?? st.t; if (t >= END - 0.05) { t = 0; st.handedOff = false; }
     st.t = t; await st.audio.play(t); setPlaying(true); setStarted(true);
   }, []);
+  // no start screen: the cutscene begins as soon as the checkpoint opens
+  useEffect(() => { if (wantsAutoplay()) play(0); }, [play]);
   const pause = useCallback(() => { const st = S.current; if (!st) return; st.t = st.audio.time(); st.audio.pause(); setPlaying(false); }, []);
   const seek = useCallback((t: number) => {
     const st = S.current; if (!st) return;

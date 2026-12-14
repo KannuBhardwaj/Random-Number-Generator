@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSkipToLive } from '../../../shell/skip';
+import { useSkipToLive, wantsAutoplay } from '../../../shell/skip';
 import overlayHtml from './overlay.html?raw';
 import sfxUrl from './audio/cp3-sfx.mp3';
 import { createEngine } from './engine';
@@ -98,6 +98,9 @@ export default function BeamSplitterCutscene({ onComplete, musicSrc = import.met
   function play() { if (st.current.t >= dur - 0.05) { st.current.t = 0; st.current.handed = false; leaveLive(); } setEnded(false); setStarted(true); st.current.playing = true; setPlaying(true); syncAudio(true); }
   function pause() { st.current.playing = false; setPlaying(false); pauseAudio(); }
   function seek(v: number) { st.current.t = v; if (v < dur) { st.current.handed = false; leaveLive(); } setEnded(false); syncAudio(true); if (!st.current.playing) pauseAudio(); }
+
+  // no start screen: the cutscene begins as soon as the checkpoint opens
+  useEffect(() => { if (!captureMode && wantsAutoplay()) play(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // shell "Skip to live demo": run the clock from the last frame; the loop then does the normal handoff
   useSkipToLive(!ended && !captureMode, () => {

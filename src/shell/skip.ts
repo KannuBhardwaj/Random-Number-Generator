@@ -27,5 +27,8 @@ export function useSkipToLive(active: boolean, fn: () => void) {
   }, [active]);
 }
 
+/** Cutscenes start on their own unless the shell is about to jump them to the live demo. */
+export const wantsAutoplay = () => (window as unknown as { __btbMode?: string }).__btbMode !== 'live';
+
 /** the currently registered skip action (if a cutscene is on screen) */
 export const currentSkip = () => current;
