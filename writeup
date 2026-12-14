@@ -1,0 +1,23 @@
+Before the Bit
+Subtitle: An interactive 3D story about where random numbers come from, from a seeded Galton board to a number nobody decided.
+
+The problem
+Random numbers protect passwords and run simulations, but few people ask where they come from. Almost every "random" number on a computer is pseudo-random: a formula and a starting number, the seed, that produce numbers which only look unpredictable. Quantum random number generators (QRNGs) are different, because the laws of physics only give the odds. Before the Bit teaches that difference to complete beginners.
+
+What we built
+Before the Bit is a browser experience with six checkpoints. Each one opens with a voiced real-time 3D cutscene and then hands over to a live demo in the same scene, with no cut.
+
+The ball that already knows. A Galton board where a seeded PCG32 generator decides every bounce. Seed 2026 sends the first ball to bin 5 before it is dropped. Thousands of balls form the binomial bell.
+Where did the perfume go? A spray of perfume spreads and entropy rises towards its maximum. In an idealised classical model every path is fixed by the starting conditions, so Laplace's demon could predict it, though chaos makes that impossible in practice.
+One photon, two doors. A beam splitter acts as a Hadamard gate: one photon, one click, 50/50, with no seed behind it.
+Peek, or don't peek. Double-slit fringes vanish when a which-slit detector records the path. On one qubit, H·H always gives 0, while H·measure·H gives 50/50.
+The perfect fake. The stream 0101… is perfectly balanced and perfectly predictable. A histogram misses it and a pair heatmap catches it. A "predict the next bit" game shows that a PRNG is predictable to anyone who knows the seed, while quantum bits are not.
+The number nobody decided. A Qiskit sandbox with 0 to 12 qubits, Hadamard and measure. It checks whether the device can simulate that many qubits, uses rejection sampling for fair ranges such as a die, shows its own code and gives the visitor a quantum random number to take home.
+The notebook
+The companion notebook follows the same six checkpoints and runs the real core code: the PCG32 generator, a NumPy version of the perfume simulation, the double-slit model, the randomness tests and the exact qrng.py behind the sandbox. Sliders let readers change seeds, photon counts and qubit numbers. An optional cell runs the same circuit on real IBM quantum hardware.
+
+Scientific honesty
+All quantum results come from the Qiskit Aer simulator and are labelled Simulation. A simulator reproduces the quantum odds exactly, but its coin flips are classical underneath. Simplified models, including the idealised gas and the far-field double slit, are labelled as simplified.
+
+Built with
+React, TypeScript, three.js and Vite for the site; Python, Qiskit, Qiskit Aer, NumPy and Matplotlib for the notebook and the quantum backend.
