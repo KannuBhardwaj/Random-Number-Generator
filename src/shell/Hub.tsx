@@ -47,23 +47,33 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
   };
   const hov = (id: string | null) => { setHover(id); hubRef.current?.setHover(id); if (id) chime(id === 'story' ? 1.5 : 1); };
 
-  const hs = (id: string, label: React.ReactNode, sub?: string, color = '#fff', below = '14px') => (
-    <button key={id} data-hs={id} ref={el => { hsRefs.current[id] = el; }} className="hotspot" aria-label={typeof label === 'string' ? label : id}
-      onClick={() => enter(id)} onPointerEnter={() => hov(id)} onPointerLeave={() => hov(null)} onFocus={() => hov(id)} onBlur={() => hov(null)}>
-      <span className="hs-label" style={below === '14px' ? { top: 'calc(100% + 14px)' } : { top: `calc(100% + ${below})`, width: 'max(130%, 120px)', whiteSpace: 'normal' }}>
-        <span style={{ display: 'block', font: '700 22px/1 var(--hud)', letterSpacing: '.12em', color, textShadow: `0 0 12px ${color}88` }}>{label}</span>
-        {sub && <span style={{ display: 'block', marginTop: 4, font: '500 13px/1.2 var(--hud)', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--ink-dim)', opacity: hover === id ? 1 : .75 }}>{sub}</span>}
-      </span>
-    </button>
-  );
+  // neon text: white-hot core, coloured halo (matches the portal it sits under)
+  const neon = (c: string, strong = 1) => ({ color: '#fff', textShadow: `0 0 2px #fff, 0 0 6px ${c}, 0 0 ${14 * strong}px ${c}, 0 0 ${28 * strong}px ${c}cc, 0 0 ${48 * strong}px ${c}88`, WebkitTextStroke: `0.5px ${c}` });
+  const hs = (id: string, label: React.ReactNode, sub: string | undefined, color: string, opts: { below?: string; big?: 'label' | 'sub' } = {}) => {
+    const on = hover === id, below = opts.below ?? '14px';
+    return (
+      <button key={id} data-hs={id} ref={el => { hsRefs.current[id] = el; }} className="hotspot" aria-label={typeof label === 'string' ? `${label}${sub ? ` — ${sub}` : ''}` : id}
+        onClick={() => enter(id)} onPointerEnter={() => hov(id)} onPointerLeave={() => hov(null)} onFocus={() => hov(id)} onBlur={() => hov(null)}>
+        <span className="hs-label" style={{ top: `calc(100% + ${below})`, width: opts.big === 'sub' ? 'max(108%, 120px)' : 'max(130%, 120px)', whiteSpace: 'normal', transition: 'transform .25s, opacity .3s', transform: `translateX(-50%) scale(${on ? 1.08 : 1})` }}>
+          {opts.big === 'sub' ? (<>
+            <span style={{ display: 'block', font: '700 18px/1 var(--hud)', letterSpacing: '.3em', color, textShadow: `0 0 10px ${color}aa`, marginBottom: 6 }}>{label}</span>
+            <span style={{ display: 'block', font: '700 clamp(17px, 1.75vw, 26px)/1.05 var(--hud)', letterSpacing: '.06em', textTransform: 'uppercase', ...neon(color, on ? 1.4 : 1) }}>{sub}</span>
+          </>) : (<>
+            <span style={{ display: 'block', font: '700 clamp(24px, 2.4vw, 34px)/1 var(--hud)', letterSpacing: '.14em', ...neon(color, on ? 1.4 : 1) }}>{label}</span>
+            {sub && <span style={{ display: 'block', marginTop: 8, font: '600 14px/1.25 var(--hud)', letterSpacing: '.1em', textTransform: 'uppercase', color, textShadow: `0 0 8px ${color}99`, opacity: on ? 1 : .85 }}>{sub}</span>}
+          </>)}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div className="fixed inset-0">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 overflow-hidden" style={{ pointerEvents: flying ? 'none' : 'auto' }}>
-        {hs('story', 'STORY', 'Checkpoints 1 → 6 in order', '#b9d0ff', '16% + 10px')}
-        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#ffb27a', '16% + 10px')}
-        {CHAPTERS.map(c => hs(`cp${c.n}`, String(c.n).padStart(2, '0'), c.title, visited.includes(c.n) ? '#8ff0c0' : '#ffb27a'))}
+        {hs('story', 'STORY', 'All six, in order', '#4f9bff', { below: '16% + 10px' })}
+        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#ff8a3d', { below: '16% + 10px' })}
+        {CHAPTERS.map(c => hs(`cp${c.n}`, String(c.n).padStart(2, '0'), c.title, visited.includes(c.n) ? '#3ff0a0' : '#ff8a3d', { big: 'sub', below: '18px' }))}
       </div>
 
       {/* HUD */}
