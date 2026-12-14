@@ -5,7 +5,6 @@ import Tutorial from '../tutorial/Tutorial';
 import { CHAPTER_STEPS } from '../tutorial/scripts';
 import Menu from './Menu';
 import SkipToLive from './SkipToLive';
-import VideoStage from './VideoStage';
 import { currentSkip } from './skip';
 
 const L: Record<number, () => Promise<{ default: React.ComponentType<{ onComplete?: () => void }> }>> = {
@@ -26,7 +25,7 @@ export default function ChapterPage({ n }: { n: number }) {
   const ch = CHAPTERS[n - 1];
   const story = sessionStorage.getItem('btb.mode') === 'story';
   const [chrome, setChrome] = useState(false);
-  const [mode, setMode] = useState<Mode>('video');
+  const [mode] = useState<Mode>('3d'); // checkpoints open straight into the real-time 3D cutscene (autoplay); films live on the Trailers page
   const [endCard, setEndCard] = useState(false);
   useEffect(() => { if (n !== 2) return; const id = setInterval(() => setEndCard(!![...document.querySelectorAll('#chapter-host button')].find(b => /^Continue/.test((b.textContent || '').trim()))), 500); return () => clearInterval(id); }, [n]);
   useEffect(() => { store.visit(n); L[n]?.(); /* fetch the 3D scene while the film plays */ }, [n]);
@@ -44,11 +43,9 @@ export default function ChapterPage({ n }: { n: number }) {
   return (
     <div className="fixed inset-0 bg-[#0b0d12]">
       <div id="chapter-host" className="absolute inset-0 grid place-items-center overflow-hidden">
-        {mode === 'video'
-          ? <VideoStage n={n} title={ch.title} liveLabel={n === 2 ? 'Skip' : 'Skip to live demo'} onDone={() => setMode('live')} onWatch3D={() => setMode('3d')} />
-          : <Suspense fallback={<Loading n={n} title={ch.title} />}>
-              <div style={{ position: 'absolute', inset: 0 }}><Chapter onComplete={onComplete} /></div>
-            </Suspense>}
+        <Suspense fallback={<Loading n={n} title={ch.title} />}>
+          <div style={{ position: 'absolute', inset: 0 }}><Chapter onComplete={onComplete} /></div>
+        </Suspense>
       </div>
 
       {/* shell chrome: a thin pull-down tab at the very top edge (outside every chapter's panels) */}
