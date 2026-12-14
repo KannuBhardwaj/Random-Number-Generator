@@ -45,7 +45,7 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
       setTimeout(() => navigate(`/cp/${n}`), 220);
     });
   };
-  const hov = (id: string | null) => { setHover(id); hubRef.current?.setHover(id); if (id) chime(id === 'custom' ? 1.5 : 1); };
+  const hov = (id: string | null) => { setHover(id); hubRef.current?.setHover(id); if (id) chime(id === 'story' ? 1.5 : 1); };
 
   const hs = (id: string, label: React.ReactNode, sub?: string, color = '#fff') => (
     <button key={id} data-hs={id} ref={el => { hsRefs.current[id] = el; }} className="hotspot" aria-label={typeof label === 'string' ? label : id}
@@ -61,8 +61,8 @@ export default function Hub({ startView }: { startView: 'doors' | 'custom' }) {
     <div className="fixed inset-0">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-0 overflow-hidden" style={{ pointerEvents: flying ? 'none' : 'auto' }}>
-        {hs('story', 'STORY', 'Checkpoints 1 → 6 in order', '#ffb27a')}
-        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#b9d0ff')}
+        {hs('story', 'STORY', 'Checkpoints 1 → 6 in order', '#b9d0ff')}
+        {hs('custom', 'CUSTOM', 'Pick any checkpoint', '#ffb27a')}
         {CHAPTERS.map(c => hs(`cp${c.n}`, String(c.n).padStart(2, '0'), c.title, visited.includes(c.n) ? '#8ff0c0' : '#ffb27a'))}
       </div>
 

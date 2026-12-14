@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { makeRuneDoor } from './runeDoor';
 
 export type View = 'doors' | 'custom';
 export type Anchor = { id: string; pos: THREE.Vector3; view: View; radius: number; halfH?: number };
@@ -14,7 +15,7 @@ export type Anchor = { id: string; pos: THREE.Vector3; view: View; radius: numbe
 const ORANGE = new THREE.Color('#f0883e'), BLUE = new THREE.Color('#8ab4ff'), GREEN = new THREE.Color('#5ee0a0');
 
 const VIEWS: Record<View, { pos: THREE.Vector3; look: THREE.Vector3 }> = {
-  doors: { pos: new THREE.Vector3(0, 1.75, 9), look: new THREE.Vector3(0, 1.9, 0) },
+  doors: { pos: new THREE.Vector3(0, 2.0, 10), look: new THREE.Vector3(0, 2.4, 0) },
   custom: { pos: new THREE.Vector3(0, 1.8, -31), look: new THREE.Vector3(0, 1.9, -42) },
 };
 
@@ -114,8 +115,8 @@ export function createHub(canvas: HTMLCanvasElement, opts: { visited: number[] }
   scene.add(new THREE.HemisphereLight('#9fb3d1', '#0b0d12', 0.35));
   const key = new THREE.DirectionalLight('#dfe6f2', 1.1); key.position.set(-6, 12, 8); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); scene.add(key);
 
-  const story = makeDoor(ORANGE, -2.3), custom = makeDoor(BLUE, 2.3);
-  story.group.rotation.y = 0.12; custom.group.rotation.y = -0.12; scene.add(story.group, custom.group);
+  const story = makeRuneDoor(new THREE.Color('#3f8cff'), -2.45), custom = makeRuneDoor(ORANGE, 2.45);
+  story.group.rotation.y = 0.14; custom.group.rotation.y = -0.14; scene.add(story.group, custom.group);
 
   // floating glass shards + pillars (glass language)
   const glass = new THREE.MeshPhysicalMaterial({ color: '#cfe0ff', metalness: 0, roughness: 0.04, transmission: 1, thickness: 0.6, ior: 1.45, transparent: true, opacity: 0.9, envMapIntensity: 1.4 });
@@ -154,8 +155,8 @@ export function createHub(canvas: HTMLCanvasElement, opts: { visited: number[] }
   composer.addPass(new OutputPass());
 
   const anchors: Anchor[] = [
-    { id: 'story', pos: story.center.clone(), view: 'doors', radius: 1.35, halfH: 2.15 },
-    { id: 'custom', pos: custom.center.clone(), view: 'doors', radius: 1.35, halfH: 2.15 },
+    { id: 'story', pos: story.center.clone(), view: 'doors', radius: story.halfW, halfH: story.halfH },
+    { id: 'custom', pos: custom.center.clone(), view: 'doors', radius: custom.halfW, halfH: custom.halfH },
     ...rings.map((r, i) => ({ id: `cp${i + 1}`, pos: r.group.position.clone(), view: 'custom' as View, radius: 1.2 })),
   ];
 
@@ -213,14 +214,12 @@ export function createHub(canvas: HTMLCanvasElement, opts: { visited: number[] }
     },
   };
 
-  const tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3(); const hv = { story: 0, custom: 0 };
   function frame() {
     if (disposed) return; raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-    story.portalMat.uniforms.uTime.value = t; custom.portalMat.uniforms.uTime.value = t * 1.1;
-    story.portalMat.uniforms.uHover.value += ((hover === 'story' ? 1 : 0) - story.portalMat.uniforms.uHover.value) * 0.12;
-    custom.portalMat.uniforms.uHover.value += ((hover === 'custom' ? 1 : 0) - custom.portalMat.uniforms.uHover.value) * 0.12;
-    story.light.intensity = 9 + story.portalMat.uniforms.uHover.value * 10; custom.light.intensity = 9 + custom.portalMat.uniforms.uHover.value * 10;
+    hv.story += ((hover === 'story' ? 1 : 0) - hv.story) * 0.12; hv.custom += ((hover === 'custom' ? 1 : 0) - hv.custom) * 0.12;
+    story.tick(t, hv.story); custom.tick(t * 1.07, hv.custom);
     rings.forEach((r, i) => {
       r.portalMat.uniforms.uTime.value = t + i * 3.1; r.group.position.y = r.base + Math.sin(t * 0.8 + i) * 0.12;
       const hv = hover === `cp${i + 1}` ? 1 : 0; r.portalMat.uniforms.uHover.value += (hv - r.portalMat.uniforms.uHover.value) * 0.12;

@@ -4,6 +4,7 @@ import { navigate } from './router';
 import Tutorial from '../tutorial/Tutorial';
 import { CHAPTER_STEPS } from '../tutorial/scripts';
 import Menu from './Menu';
+import SkipToLive from './SkipToLive';
 
 const C = {
   1: lazy(() => import('../chapters/01-galton/Chapter01')),
@@ -51,6 +52,7 @@ export default function ChapterPage({ n }: { n: number }) {
           {chrome ? '▴ HIDE' : `▾ CHECKPOINT ${String(n).padStart(2, '0')} / 06`}
         </button>
       </div>
+      <SkipToLive key={'s' + n} n={n} />
       <Tutorial key={n} id={`cp${n}`} steps={CHAPTER_STEPS[n]} />
     </div>
   );
