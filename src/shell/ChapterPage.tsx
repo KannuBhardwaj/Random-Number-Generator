@@ -5,7 +5,6 @@ import Tutorial from '../tutorial/Tutorial';
 import { CHAPTER_STEPS } from '../tutorial/scripts';
 import Menu from './Menu';
 import SkipToLive from './SkipToLive';
-import VoiceOver from './VoiceOver';
 import { currentSkip } from './skip';
 
 const L: Record<number, () => Promise<{ default: React.ComponentType<{ onComplete?: () => void }> }>> = {
@@ -69,7 +68,7 @@ export default function ChapterPage({ n }: { n: number }) {
         </button>
       </div>
       {mode === '3d' && <SkipToLive />}
-      <VoiceOver key={'vo' + n} n={n} />
+      {/* voice-over muted per user (2026-12-15): cutscenes keep their own SFX + subtitles. To bring it back, mount <VoiceOver n={n} /> from './VoiceOver' here. */}
       {/* checkpoint 2 has no live demo: always offer the way on, so nobody gets stuck */}
       {n === 2 && mode !== 'video' && !endCard && (
         <button onClick={next} className="hud-btn fixed bottom-[112px] right-5 z-[56] !px-3 !py-2 !text-[13px]" style={{ background: 'rgba(14,16,21,.72)' }}>Next: checkpoint 03 ▸</button>
